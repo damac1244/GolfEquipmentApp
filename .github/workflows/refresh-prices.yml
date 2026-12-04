@@ -42,7 +42,8 @@ jobs:
         run: |
           missing=""
           for f in requirements.txt app/ingest.py app/adapters/shopping.py \
-                   scripts/export_prices.py data/seed_queries.txt; do
+                   scripts/export_prices.py scripts/build_pages.py \
+                   data/seed_queries.txt; do
             [ -e "$f" ] || missing="$missing $f"
           done
           if [ -n "$missing" ]; then
@@ -119,11 +120,17 @@ jobs:
         # A single-offer row is not a price comparison.
         run: python scripts/export_prices.py --out site/prices.json --min-offers 2
 
+      - name: Build the club pages
+        # One page per club, plus the sitemap that lists them. Without this the
+        # whole catalogue sits behind a search box on a single URL, which is
+        # why the site has four indexable pages and no search traffic.
+        run: python scripts/build_pages.py --prices site/prices.json --out site
+
       - name: Commit if prices changed
         run: |
           git config user.name  "bagdrop-bot"
           git config user.email "bagdrop-bot@users.noreply.github.com"
-          git add site/prices.json
+          git add site/prices.json site/sitemap.xml site/clubs
           if git diff --staged --quiet; then
             echo "No price changes today."
           else
