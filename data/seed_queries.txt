@@ -5,136 +5,162 @@
 # refresh (cached for 24h). A club with no line here can never appear on the
 # site, however many sellers are listing it.
 #
-# THIS FILE IS YOUR BILL. Check the credit cost of your provider's plan before
-# adding a section — Serper bills 2 credits per request, so 80 lines is 160
-# credits a day, roughly 4,800 a month.
+# THIS FILE IS YOUR BILL. Serper bills 2 credits per request, so 90 lines is
+# 180 credits a day, roughly 5,400 a month. Check your plan before adding a
+# section.
+#
+# ── WHY THIS FILE WAS REWRITTEN (December 2026) ────────────────────────────
+#
+# The old version named specific models: "Titleist Vokey SM10 wedge", "Ping
+# G440 driver", "TaylorMade Qi35 driver". Every line was a generation stamp.
+# When Vokey released the SM11 it could not appear on the site, because no
+# line asked for it — and nobody noticed for three months. The catalogue shrank
+# from 918 clubs to 679 over the same period, as the named models aged out of
+# shopping results with nothing arriving to replace them.
+#
+# So the unit here is now the BRAND LINE, not the model:
+#
+#     Titleist Vokey wedges        catches SM9, SM10, SM11 and whatever is next
+#     Titleist Vokey SM10 wedge    catches exactly one generation, then rots
+#
+# Lines like "Vokey", "Scotty Cameron", "Spider", "Apex" and "JPX" have run for
+# decades. Model numbers change every eighteen months. Query the thing that
+# does not move.
+#
+# The brand-and-category sweeps below ("Titleist drivers") exist for the case
+# the line queries cannot cover: a brand launching a line whose NAME is new.
+# Titleist GTS, Callaway Quantum and TaylorMade Qi4D all launched in 2026 and
+# no query in the old file could have found any of them, because you cannot
+# name a line you have not heard of. A sweep can.
 #
 # Tips:
-#   - Query the FAMILY, not each variant. "Ping G440 driver" returns Max, LST
-#     and SFT in one call; three separate lines cost three times as much for
-#     largely the same rows.
-#   - Include the model name. "golf driver" returns noise.
+#   - Always include the club type. "Titleist Vokey" pulls in headcovers,
+#     grips and shafts; "Titleist Vokey wedges" mostly does not.
 #   - Comment out a line with # to stop paying for it.
-#   - Previous-generation clubs are where the discounts and the used stock are.
-#     A current flagship is the same price everywhere; last year's is not.
+#   - Previous-generation clubs are where the discounts and the used stock are,
+#     and the line queries pick them up for free alongside the current ones.
 
-# ══ CURRENT GENERATION ═════════════════════════════════════════════════════
-# What people search for by name. Families, not variants.
+# ══ BRAND SWEEPS ═══════════════════════════════════════════════════════════
+# The safety net. These name no model and no line, so they keep working when a
+# brand renames everything. They are the only reason a line launched after
+# today can reach the site without someone editing this file.
 
-# ── Drivers ──
-TaylorMade Qi35 driver
-Callaway Elyte driver
-Titleist GT driver
-Ping G440 driver
-Cobra DS-Adapt driver
-Srixon ZXi driver
-Mizuno ST-Max driver
-PXG Black Ops driver
+Titleist drivers
+Titleist irons
+TaylorMade drivers
+TaylorMade irons
+Callaway drivers
+Callaway irons
+Ping drivers
+Ping irons
+Mizuno irons
+Srixon irons
+Cobra drivers
+Cleveland wedges
+golf drivers 2026
+golf irons 2026
+golf wedges 2026
+golf putters 2026
 
-# ── Fairways and hybrids ──
-TaylorMade Qi35 fairway wood
-Callaway Elyte fairway wood
-Titleist GT fairway wood
-Ping G440 fairway wood
-TaylorMade Qi35 hybrid
-Callaway Elyte hybrid
-Titleist GT hybrid
-Ping G440 hybrid
+# ══ TITLEIST ═══════════════════════════════════════════════════════════════
+Titleist Vokey wedges
+Titleist T series irons
+Titleist fairway woods
+Titleist hybrids
+Scotty Cameron putters
+Scotty Cameron Phantom putters
 
-# ── Iron sets: biggest absolute price spread, so the best savings stories ──
-TaylorMade P790 irons
-TaylorMade P770 irons
-TaylorMade Qi irons
-Callaway Apex Ai200 irons
-Callaway Apex Pro irons
-Mizuno JPX925 Hot Metal irons
-Mizuno JPX925 Forged irons
-Mizuno Pro 243 irons
-Mizuno Pro 245 irons
-Titleist T100 irons
-Titleist T150 irons
-Titleist T200 irons
-Titleist T350 irons
-Ping i230 irons
-Ping G440 irons
-Ping Blueprint irons
-Srixon ZXi5 irons
-Cobra King Tec irons
-PXG 0311 irons
-
-# ── Wedges ──
-Titleist Vokey SM10 wedge
-Cleveland RTZ wedge
-Callaway Opus wedge
-Ping s159 wedge
-TaylorMade MG4 wedge
-Mizuno T24 wedge
-
-# ── Putters ──
-Scotty Cameron Phantom putter
-Scotty Cameron Newport putter
-Odyssey Ai-One putter
-TaylorMade Spider Tour putter
-Ping PLD putter
-LAB Golf DF3 putter
-Bettinardi putter
-
-# ── Balls: low value each, but high search volume and repeat purchase ──
-Titleist Pro V1 golf balls
-Titleist Pro V1x golf balls
-Callaway Chrome Soft golf balls
-TaylorMade TP5x golf balls
-Bridgestone Tour B XS golf balls
-Srixon Z-Star golf balls
-
-# ══ PREVIOUS GENERATION ════════════════════════════════════════════════════
-# The half of the market the site was missing entirely. A current flagship
-# sells for the same price at every retailer; a superseded one is discounted
-# unevenly, which is exactly the spread a comparison site exists to show. It
-# is also where nearly all the used stock sits.
-#
-# If you need to cut the bill, cut here last, not first.
-
-# ── Drivers and woods ──
-Titleist TSR driver
-Titleist TSR fairway wood
-Titleist TSi driver
-TaylorMade Qi10 driver
-TaylorMade Qi10 fairway wood
-TaylorMade Stealth 2 driver
-Callaway Paradym Ai Smoke driver
-Callaway Paradym driver
-Ping G430 driver
-Ping G430 fairway wood
-Cobra Darkspeed driver
-Cobra Aerojet driver
-
-# ── Irons ──
-TaylorMade Qi10 irons
+# ══ TAYLORMADE ═════════════════════════════════════════════════════════════
+TaylorMade P series irons
 TaylorMade Stealth irons
-Callaway Paradym Ai Smoke irons
-Ping G430 irons
-Titleist T100 2023 irons
-Mizuno JPX923 Hot Metal irons
-Mizuno Pro 241 irons
-Srixon ZX5 Mk II irons
+TaylorMade fairway woods
+TaylorMade rescue hybrids
+TaylorMade Milled Grind wedges
+TaylorMade Hi-Toe wedges
+TaylorMade Spider putters
+TaylorMade TP putters
 
-# ── Wedges and putters ──
-Titleist Vokey SM9 wedge
-Callaway Jaws Raw wedge
-Scotty Cameron Special Select putter
-Odyssey White Hot OG putter
-TaylorMade Spider X putter
+# ══ CALLAWAY ═══════════════════════════════════════════════════════════════
+Callaway Apex irons
+Callaway Paradym irons
+Callaway fairway woods
+Callaway hybrids
+Callaway Jaws wedges
+Callaway Opus wedges
+Odyssey putters
+Odyssey White Hot putters
+Odyssey Ai-ONE putters
+
+# ══ PING ═══════════════════════════════════════════════════════════════════
+Ping G series irons
+Ping i series irons
+Ping Blueprint irons
+Ping fairway woods
+Ping hybrids
+Ping Glide wedges
+Ping putters
+
+# ══ MIZUNO ═════════════════════════════════════════════════════════════════
+Mizuno JPX irons
+Mizuno Pro irons
+Mizuno drivers
+Mizuno fairway woods
+Mizuno T series wedges
+Mizuno M Craft putters
+
+# ══ SRIXON / CLEVELAND ═════════════════════════════════════════════════════
+Srixon ZX irons
+Srixon drivers
+Srixon fairway woods
+Cleveland RTX wedges
+Cleveland RTZ wedges
+Cleveland Launcher irons
+Cleveland putters
+
+# ══ COBRA ══════════════════════════════════════════════════════════════════
+Cobra irons
+Cobra fairway woods
+Cobra hybrids
+Cobra King wedges
+Cobra putters
+
+# ══ THE REST ═══════════════════════════════════════════════════════════════
+# Smaller catalogues, but strong search demand and often the better margins.
+
+PXG irons
+PXG drivers
+PXG putters
+Wilson Staff Model irons
+Wilson wedges
+Tour Edge hybrids
+Tour Edge irons
+Bettinardi putters
+LAB Golf putters
+Evnroll putters
+Toulon putters
+Honma irons
+
+# ══ BALLS ══════════════════════════════════════════════════════════════════
+# Low value each, high search volume and repeat purchase.
+
+Titleist Pro V1 golf balls
+Titleist AVX golf balls
+TaylorMade TP5 golf balls
+Callaway Chrome Soft golf balls
+Bridgestone Tour B golf balls
+Srixon Z Star golf balls
+Vice golf balls
 
 # ══ USED ═══════════════════════════════════════════════════════════════════
 # Thin coverage — the shopping index carries far less used stock than eBay or
 # 2nd Swing, so treat these as a bonus rather than your used inventory. The
-# real fix for used is a merchant feed (GlobalGolf, 2nd Swing).
-used Titleist TSR driver
-used TaylorMade Qi10 driver
-used Ping G430 driver
-used Callaway Paradym driver
-used TaylorMade P790 irons
-used Titleist T100 irons
-used Titleist Vokey SM9 wedge
-used Scotty Cameron putter
+# real fix for used is a merchant feed, which is still not connected.
+
+used Titleist drivers
+used TaylorMade drivers
+used Callaway drivers
+used Ping drivers
+used Titleist irons
+used TaylorMade irons
+used Titleist Vokey wedges
+used Scotty Cameron putters
