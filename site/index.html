@@ -205,6 +205,9 @@ img{display:block;max-width:100%}
 .shot.empty img{display:none}
 .clubmain{flex:1 1 200px;min-width:0}
 .clubname{font:800 min(19px,4.6vw)/1.15 var(--font)}
+a.clublink{color:inherit;text-decoration:none}
+a.clublink:hover{text-decoration:underline;text-underline-offset:3px}
+a.clublink:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
 .cut{font:800 11px var(--font);letter-spacing:.06em;padding:4px 8px;
   background:var(--used);color:var(--used-ink);flex:none}
 .flagpill{font:800 10px var(--font);letter-spacing:.06em;padding:3px 7px;
@@ -1049,7 +1052,11 @@ footer .wrap{padding-block:min(40px,5vw)}
             shot +
             '<span class="clubmain">' +
               '<span class="row" style="gap:10px;flex-wrap:wrap">' +
-                '<span class="clubname">' + esc(c.name) + '</span>' + cut + low +
+                (c.slug
+                  ? '<a class="clubname clublink" href="/clubs/' + esc(c.slug) +
+                    '" data-noexpand="1">' + esc(c.name) + '</a>'
+                  : '<span class="clubname">' + esc(c.name) + '</span>') +
+                cut + low +
               '</span>' +
               '<span class="kick" style="display:block;margin-top:6px">' +
                 esc(spec.join(" · ")) + '</span>' +
@@ -1191,6 +1198,7 @@ footer .wrap{padding-block:min(40px,5vw)}
   }, true);
 
   results.addEventListener("click", function (e) {
+    if (e.target.closest("[data-noexpand]")) return;
     var g = e.target.closest(".condbtn");
     if (g) {
       var gid = g.getAttribute("data-grade");

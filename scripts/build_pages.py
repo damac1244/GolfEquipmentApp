@@ -1,0 +1,590 @@
+"""
+Generate one static HTML page per club, plus the sitemap that lists them.
+
+WHY THIS EXISTS
+---------------
+Until now the whole site was one URL. 679 clubs lived behind a JavaScript
+search box on the homepage, which meant Google had exactly four pages to index
+— home, about, privacy, terms — and nothing to rank for "titleist tsr3 driver
+price". No pages, no search traffic; no search traffic, no visitors; no
+visitors, no commission, however good the affiliate plumbing gets.
+
+This script turns each club into a real page at /clubs/<slug>, served as HTML
+with its prices already in the markup. A crawler sees the club name, the
+sellers and the prices without running any JavaScript.
+
+WHAT IT DELIBERATELY DOES NOT DO
+--------------------------------
+It writes no claim the data does not carry. There is no invented review text,
+no "best price guaranteed", no star ratings we did not receive, and no
+structured-data field filled with a plausible guess. Search engines penalise
+structured data that disagrees with the visible page, and more to the point, a
+price comparison site that embellishes is worthless. Every number on the page
+also appears in prices.json, and every page says when it was last checked.
+
+    python scripts/build_pages.py                  # reads site/prices.json
+    python scripts/build_pages.py --limit 20       # a sample, for eyeballing
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import shutil
+import unicodedata
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+SITE = "https://thebagdropgolf.com"
+
+TYPE_LABELS = {
+    "driver": "Driver", "fairway_wood": "Fairway Wood", "hybrid": "Hybrid",
+    "iron_set": "Irons", "single_iron": "Iron", "wedge": "Wedge",
+    "putter": "Putter", "golf_balls": "Golf Balls",
+}
+TYPE_PLURAL = {
+    "driver": "drivers", "fairway_wood": "fairway woods", "hybrid": "hybrids",
+    "iron_set": "iron sets", "single_iron": "irons", "wedge": "wedges",
+    "putter": "putters", "golf_balls": "golf balls",
+}
+
+CURRENCY_SYMBOL = {"USD": "$", "CAD": "CA$", "GBP": "£", "EUR": "€", "AUD": "A$"}
+
+
+# --- small helpers --------------------------------------------------------
+
+def esc(value) -> str:
+    return html.escape("" if value is None else str(value), quote=True)
+
+
+def money(amount, currency: str = "USD") -> str:
+    if amount is None:
+        return "—"
+    symbol = CURRENCY_SYMBOL.get(currency, currency + " ")
+    return f"{symbol}{amount:,.2f}"
+
+
+def slugify(text: str) -> str:
+    """
+    URL-safe, ASCII, lowercase. Accents are folded rather than dropped so
+    "Pérez" and "Perez" do not become different clubs.
+    """
+    text = unicodedata.normalize("NFKD", str(text))
+    text = text.encode("ascii", "ignore").decode("ascii")
+    text = re.sub(r"[^a-zA-Z0-9]+", "-", text).strip("-").lower()
+    return re.sub(r"-{2,}", "-", text) or "club"
+
+
+def club_slug(club: dict, taken: dict) -> str:
+    """
+    A stable, readable URL for a club.
+
+    The club's numeric id is NOT used: it comes from a database row and moves
+    whenever the catalogue is rebuilt, which would change every URL on the site
+    every night and throw away whatever ranking they had earned. The name is
+    derived from brand + model + type + year, which is the club's actual
+    identity, so it only changes when the club does.
+
+    Collisions are resolved by appending the club type, and failing that a
+    counter — deterministic, because an unstable tie-break is the same problem
+    as an unstable id.
+    """
+    base = slugify(club.get("name") or "club")
+    slug = base
+    if slug in taken and taken[slug] != club["id"]:
+        slug = f"{base}-{slugify(TYPE_LABELS.get(club.get('type'), 'club'))}"
+    counter = 2
+    while slug in taken and taken[slug] != club["id"]:
+        slug = f"{base}-{counter}"
+        counter += 1
+    taken[slug] = club["id"]
+    return slug
+
+
+def days_old(seen: str | None):
+    if not seen:
+        return None
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S"):
+        try:
+            then = datetime.strptime(seen, fmt)
+            if then.tzinfo is None:
+                then = then.replace(tzinfo=timezone.utc)
+            return (datetime.now(timezone.utc) - then).days
+        except ValueError:
+            continue
+    return None
+
+
+def seen_label(seen: str | None) -> str:
+    d = days_old(seen)
+    if d is None:
+        return "last checked unknown"
+    if d <= 0:
+        return "checked today"
+    if d == 1:
+        return "checked yesterday"
+    return f"checked {d} days ago"
+
+
+# --- reading the data -----------------------------------------------------
+
+def live_offers(club: dict) -> list[dict]:
+    """Every offer we are willing to stand behind, cheapest first."""
+    out = []
+    for variant in club.get("variants", []):
+        for offer in variant.get("offers", []):
+            if not offer.get("suspect"):
+                out.append(dict(offer, _label=variant.get("label") or ""))
+    out.sort(key=lambda o: o.get("total") or float("inf"))
+    return out
+
+
+def best_of(offers: list[dict], used: bool):
+    for offer in offers:
+        is_new = offer.get("condition") == "new"
+        if is_new != used:
+            return offer
+    return None
+
+
+# --- the page -------------------------------------------------------------
+
+def page_title(name: str, sellers: int) -> str:
+    """
+    Search engines cut a title around 60-65 characters, so the useful part has
+    to survive on its own. Club names here run from "Ping G440 Driver" to
+    "Titleist T100 Shafts True Temper AMT Tour White Irons", which is why this
+    steps down through shorter forms rather than using one template and letting
+    a third of the catalogue get truncated mid-word.
+
+    "compare 1 sellers" is not a thing, so a lone seller gets its own wording.
+    """
+    if sellers > 1:
+        forms = [
+            f"{name} price — compare {sellers} sellers | Bagdrop",
+            f"{name} — {sellers} seller prices | Bagdrop",
+            f"{name} price | Bagdrop",
+            f"{name} price",
+        ]
+    else:
+        forms = [
+            f"{name} price — 1 seller | Bagdrop",
+            f"{name} price | Bagdrop",
+            f"{name} price",
+        ]
+    for form in forms:
+        if len(form) <= 65:
+            return form
+    return forms[-1]
+
+
+def meta_description(club: dict, offers: list[dict]) -> str:
+    """
+    Written from the figures, never padded. If there is one seller it says one
+    seller; it does not say "compare prices from top retailers".
+    """
+    name = club.get("name") or "This club"
+    sellers = club.get("sellers") or len({o.get("retailer") for o in offers})
+    currency = club.get("currency") or "USD"
+    if not offers:
+        return f"{name} — no live prices right now on Bagdrop."
+    low = money(offers[0].get("total"), currency)
+    seller_words = "1 seller" if sellers == 1 else f"{sellers} sellers"
+    bit = f"{name}: cheapest {low} of {seller_words}, delivered."
+    used = best_of(offers, used=True)
+    if used:
+        bit += f" Used from {money(used.get('total'), currency)}."
+    return bit + " Prices checked daily."
+
+
+def structured_data(club: dict, offers: list[dict], url: str) -> str:
+    """
+    schema.org Product with an AggregateOffer.
+
+    Only fields the data actually supports. No `review`, no `aggregateRating`
+    invented from nothing, no `gtin` we never received. Where a seller rating
+    exists in the feed it belongs to the SELLER, not the product, so it is not
+    smuggled in here as if shoppers had rated the club.
+    """
+    if not offers:
+        return ""
+    currency = club.get("currency") or "USD"
+    totals = [o["total"] for o in offers if o.get("total") is not None]
+    if not totals:
+        return ""
+
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": club.get("name"),
+        "url": url,
+        "category": TYPE_LABELS.get(club.get("type"), "Golf Club"),
+        "offers": {
+            "@type": "AggregateOffer",
+            "offerCount": len(offers),
+            "lowPrice": round(min(totals), 2),
+            "highPrice": round(max(totals), 2),
+            "priceCurrency": currency,
+        },
+    }
+    if club.get("brand"):
+        data["brand"] = {"@type": "Brand", "name": club["brand"]}
+    if club.get("image"):
+        data["image"] = club["image"]
+
+    return ('<script type="application/ld+json">'
+            + json.dumps(data, separators=(",", ":"))
+            + "</script>")
+
+
+def offer_row(offer: dict, currency: str, is_best: bool) -> str:
+    condition = offer.get("condition")
+    if condition == "new":
+        cond_text = "New"
+    else:
+        base = {"open_box": "Open box", "refurbished": "Refurbished",
+                "demo": "Demo"}.get(condition, "Used")
+        cond_text = f"{base} · {offer['grade']}" if offer.get("grade") else base
+
+    shipping = offer.get("shipping")
+    if shipping is None:
+        ship_text = "shipping not stated"
+    elif shipping > 0:
+        ship_text = f"incl. {money(shipping, currency)} shipping"
+    else:
+        ship_text = "free shipping"
+
+    # The link goes where it goes. Until a merchant feed lands these are Google
+    # Shopping result pages, and saying "2nd Swing" over a link to Google reads
+    # as a broken site.
+    url = offer.get("url") or ""
+    via_google = "google." in url
+    label = "Find it" if via_google else "View"
+    note = " <span class=\"via\">via Google Shopping</span>" if via_google else ""
+
+    rating = ""
+    if offer.get("rating"):
+        count = offer.get("rating_count")
+        rating = f" · {offer['rating']}★" + (f" ({count})" if count else "")
+
+    return (
+        f'<tr{" class=\"best\"" if is_best else ""}>'
+        f'<td><span class="seller">{esc(offer.get("retailer"))}</span>{note}'
+        f'<span class="seen">{esc(seen_label(offer.get("seen")))}{esc(rating)}</span></td>'
+        f'<td>{esc(cond_text)}{f"<span class=\"vspec\">{esc(offer['_label'])}</span>" if offer.get("_label") else ""}</td>'
+        f'<td class="r"><span class="total">{esc(money(offer.get("total"), currency))}</span>'
+        f'<span class="ship">{esc(ship_text)}</span></td>'
+        f'<td class="r"><a class="go" href="{esc(url)}" target="_blank" '
+        f'rel="nofollow noopener sponsored">{label}</a></td>'
+        "</tr>"
+    )
+
+
+def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> str:
+    offers = live_offers(club)
+    currency = club.get("currency") or "USD"
+    url = f"{SITE}/clubs/{slug}"
+    name = club.get("name") or "Golf club"
+    type_label = TYPE_LABELS.get(club.get("type"), "Club")
+
+    best_new = best_of(offers, used=False)
+    best_used = best_of(offers, used=True)
+    cheapest = offers[0] if offers else None
+
+    # The headline. One sentence stating what we found, from the numbers.
+    if not offers:
+        headline = ("No seller we reach is listing this club right now. "
+                    "The page stays up because it usually comes back.")
+    elif best_new and best_used:
+        gap = abs(best_new["total"] - best_used["total"])
+        if best_used["total"] < best_new["total"]:
+            headline = (f"Cheapest used is {money(gap, currency)} less than cheapest "
+                        f"new, delivered.")
+        else:
+            headline = (f"New is {money(gap, currency)} cheaper than the only used "
+                        f"listing, delivered.")
+    elif best_used:
+        headline = "Only used listings right now — no seller we reach has it new."
+    else:
+        spread = club.get("spread") or 0
+        headline = (f"{money(spread, currency)} between the cheapest and dearest "
+                    f"seller." if spread >= 1
+                    else "Every seller is within a pound or two of the others.")
+
+    rows = "".join(
+        offer_row(o, currency, is_best=(o is cheapest)) for o in offers
+    )
+
+    shot = (f'<img src="{esc(club["image"])}" alt="" loading="lazy" '
+            f'decoding="async" referrerpolicy="no-referrer">'
+            if club.get("image") else
+            f'<span class="ph">{esc(type_label.lower())}</span>')
+
+    price_block = ""
+    if offers:
+        price_block = (
+            '<div class="pair">'
+            f'<div class="panel p-new"><span class="kick">New from</span>'
+            f'<b>{esc(money(best_new["total"], currency)) if best_new else "—"}</b>'
+            f'<span class="who">{esc(best_new["retailer"]) if best_new else "none listed"}</span></div>'
+            f'<div class="panel p-used"><span class="kick">Used from</span>'
+            f'<b>{esc(money(best_used["total"], currency)) if best_used else "—"}</b>'
+            f'<span class="who">{esc(best_used["retailer"]) if best_used else "none listed"}</span></div>'
+            "</div>"
+        )
+
+    related = ""
+    if neighbours:
+        links = "".join(
+            f'<li><a href="/clubs/{esc(s)}">{esc(n)}</a></li>' for s, n in neighbours
+        )
+        related = (f'<h2>Other {esc(TYPE_PLURAL.get(club.get("type"), "clubs"))}'
+                   f'</h2><ul class="related">{links}</ul>')
+
+    checked = ""
+    if offers:
+        freshest = min((days_old(o.get("seen")) for o in offers
+                        if days_old(o.get("seen")) is not None), default=None)
+        if freshest is not None:
+            checked = ("checked today" if freshest <= 0
+                       else "checked yesterday" if freshest == 1
+                       else f"last checked {freshest} days ago")
+
+    seller_count = club.get("sellers") or len({o.get("retailer") for o in offers})
+    facts = " · ".join(filter(None, [
+        type_label,
+        f"{seller_count} seller" + ("" if seller_count == 1 else "s"),
+        f"{len(offers)} listing" + ("" if len(offers) == 1 else "s"),
+        checked,
+    ]))
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#131211">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="/page.css">
+<link rel="stylesheet" href="/club.css">
+<title>{esc(page_title(name, seller_count))}</title>
+<meta name="description" content="{esc(meta_description(club, offers))}">
+<link rel="canonical" href="{esc(url)}">
+<meta property="og:title" content="{esc(name)} — price comparison">
+<meta property="og:description" content="{esc(meta_description(club, offers))}">
+<meta property="og:url" content="{esc(url)}">
+<meta property="og:type" content="website">
+{structured_data(club, offers, url)}
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <a class="mark" href="/"><span></span>BAGDROP</a>
+    <nav>
+      <a href="/">Compare prices</a>
+      <a href="/about">About</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap club-page">
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="/">All clubs</a> <span aria-hidden="true">/</span> <span>{esc(name)}</span>
+</nav>
+
+<div class="clubtop">
+  <div class="shot">{shot}</div>
+  <div>
+    <h1>{esc(name)}</h1>
+    <p class="kick facts">{esc(facts)}</p>
+    <p class="headline">{esc(headline)}</p>
+  </div>
+</div>
+
+{price_block}
+
+<h2>Every price we found</h2>
+{'<div class="scroller"><table><thead><tr><th scope="col">Seller</th>'
+ '<th scope="col">Condition</th><th scope="col" class="r">Total</th>'
+ '<th scope="col" class="r"></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+ if rows else '<p class="empty">Nothing listed at the moment. This page is '
+ 'rebuilt every day, so it will fill back in when a seller lists one.</p>'}
+
+<p class="note">Totals include shipping where the seller states it, in
+{esc(currency)}. Prices are collected once a day from public shopping listings
+and are not guaranteed — check the seller's own page before you buy. Ranking is
+by total price and nothing else.</p>
+
+{related}
+
+<p class="backlink"><a href="/">Compare every club we track</a></p>
+</main>
+<footer>
+  <div class="wrap">
+    <span class="kick">Prices generated {esc(generated)}</span>
+    <a href="/about">About</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+
+# --- sitemap --------------------------------------------------------------
+
+def write_sitemap(out_dir: Path, pages: list[str], today: str) -> None:
+    static = [("/", "daily", "1.0"), ("/about", "monthly", "0.5"),
+              ("/privacy", "yearly", "0.3"), ("/terms", "yearly", "0.3")]
+    entries = [
+        f"  <url><loc>{SITE}{path}</loc><lastmod>{today}</lastmod>"
+        f"<changefreq>{freq}</changefreq><priority>{pri}</priority></url>"
+        for path, freq, pri in static
+    ]
+    entries += [
+        f"  <url><loc>{SITE}/clubs/{slug}</loc><lastmod>{today}</lastmod>"
+        f"<changefreq>daily</changefreq><priority>0.7</priority></url>"
+        for slug in pages
+    ]
+    body = "\n".join(entries)
+    (out_dir / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        "<!-- Written by scripts/build_pages.py on every refresh. -->\n"
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{body}\n</urlset>\n",
+        encoding="utf-8",
+    )
+
+
+def write_index(out_dir: Path, pages: list[tuple], today: str) -> None:
+    """
+    A plain A–Z of every club page.
+
+    The sitemap tells crawlers the pages exist; this gives them, and anyone
+    without JavaScript, a path to actually walk. One link per club, no script.
+    """
+    by_letter: dict[str, list[tuple]] = {}
+    for slug, name, type_key in sorted(pages, key=lambda p: p[1].lower()):
+        by_letter.setdefault(name[:1].upper(), []).append((slug, name))
+
+    sections = ""
+    for letter in sorted(by_letter):
+        links = "".join(f'<li><a href="/clubs/{esc(s)}">{esc(n)}</a></li>'
+                        for s, n in by_letter[letter])
+        sections += f'<h2 id="{esc(letter)}">{esc(letter)}</h2><ul class="related">{links}</ul>'
+
+    (out_dir / "index.html").write_text(f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#131211">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="/page.css">
+<link rel="stylesheet" href="/club.css">
+<title>Every golf club we track — {len(pages)} clubs | Bagdrop</title>
+<meta name="description" content="An A-Z of every golf club Bagdrop tracks prices for, {len(pages)} in all, each with its own price comparison page.">
+<link rel="canonical" href="{SITE}/clubs/">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <a class="mark" href="/"><span></span>BAGDROP</a>
+    <nav>
+      <a href="/">Compare prices</a>
+      <a href="/about">About</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap club-page">
+<h1>Every club we track</h1>
+<p class="lede">{len(pages)} clubs, each with its own page of prices. Rebuilt daily.</p>
+{sections}
+<p class="backlink"><a href="/">Back to the search</a></p>
+</main>
+<footer>
+  <div class="wrap">
+    <span class="kick">Generated {esc(today)}</span>
+    <a href="/about">About</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
+  </div>
+</footer>
+</body>
+</html>
+""", encoding="utf-8")
+
+
+# --- main -----------------------------------------------------------------
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Generate one page per club")
+    ap.add_argument("--prices", default="site/prices.json")
+    ap.add_argument("--out", default="site")
+    ap.add_argument("--limit", type=int, help="only the first N clubs (for a look)")
+    args = ap.parse_args()
+
+    payload = json.loads(Path(args.prices).read_text(encoding="utf-8"))
+    clubs = payload.get("clubs", [])
+    if args.limit:
+        clubs = clubs[: args.limit]
+    if not clubs:
+        raise SystemExit("No clubs in the price file. Run the export first.")
+
+    out_dir = Path(args.out)
+    clubs_dir = out_dir / "clubs"
+    # Clubs that fall out of the catalogue must lose their page, or the site
+    # slowly fills with URLs quoting prices nobody can buy any more.
+    if clubs_dir.exists():
+        shutil.rmtree(clubs_dir)
+    clubs_dir.mkdir(parents=True, exist_ok=True)
+
+    generated = payload.get("generated_at", "")[:10] or date.today().isoformat()
+    today = date.today().isoformat()
+
+    taken: dict[str, str] = {}
+    slugs = [(club, club_slug(club, taken)) for club in clubs]
+
+    by_type: dict[str, list[tuple]] = {}
+    for club, slug in slugs:
+        by_type.setdefault(club.get("type"), []).append((slug, club.get("name")))
+
+    written = []
+    for club, slug in slugs:
+        siblings = [p for p in by_type.get(club.get("type"), [])
+                    if p[0] != slug][:6]
+        (clubs_dir / f"{slug}.html").write_text(
+            render(club, slug, generated, siblings), encoding="utf-8"
+        )
+        written.append((slug, club.get("name") or slug, club.get("type")))
+
+    write_index(clubs_dir, written, today)
+    write_sitemap(out_dir, [s for s, _, _ in written], today)
+
+    # Write each club's slug back into the price file, so the homepage links to
+    # the right page without having to re-derive the slug in JavaScript. Two
+    # implementations of the same slug rule would drift the first time two
+    # clubs collided, and the homepage would start linking to 404s.
+    for club, slug in slugs:
+        club["slug"] = slug
+    Path(args.prices).write_text(
+        json.dumps(payload, separators=(",", ":")), encoding="utf-8"
+    )
+
+    print(f"{len(written)} club pages -> {clubs_dir}")
+    print(f"sitemap: {len(written) + 4} urls -> {out_dir / 'sitemap.xml'}")
+    print(f"index:   {clubs_dir / 'index.html'}")
+
+
+if __name__ == "__main__":
+    main()
