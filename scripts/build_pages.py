@@ -269,15 +269,25 @@ def offer_row(offer: dict, currency: str, is_best: bool) -> str:
         count = offer.get("rating_count")
         rating = f" · {offer['rating']}★" + (f" ({count})" if count else "")
 
+    # Built as plain values first, then assembled. Nested f-strings and
+    # backslashes inside f-string expressions only became legal in Python 3.12
+    # (PEP 701); the workflow pins 3.11, where they are a SyntaxError. Keeping
+    # the expressions trivial means this file does not care which it runs on.
+    row_class = ' class="best"' if is_best else ""
+    spec = offer.get("_label") or ""
+    spec_html = '<span class="vspec">' + esc(spec) + "</span>" if spec else ""
+
     return (
-        f'<tr{" class=\"best\"" if is_best else ""}>'
-        f'<td><span class="seller">{esc(offer.get("retailer"))}</span>{note}'
-        f'<span class="seen">{esc(seen_label(offer.get("seen")))}{esc(rating)}</span></td>'
-        f'<td>{esc(cond_text)}{f"<span class=\"vspec\">{esc(offer['_label'])}</span>" if offer.get("_label") else ""}</td>'
-        f'<td class="r"><span class="total">{esc(money(offer.get("total"), currency))}</span>'
-        f'<span class="ship">{esc(ship_text)}</span></td>'
-        f'<td class="r"><a class="go" href="{esc(url)}" target="_blank" '
-        f'rel="nofollow noopener sponsored">{label}</a></td>'
+        "<tr" + row_class + ">"
+        '<td><span class="seller">' + esc(offer.get("retailer")) + "</span>" + note
+        + '<span class="seen">' + esc(seen_label(offer.get("seen")))
+        + esc(rating) + "</span></td>"
+        "<td>" + esc(cond_text) + spec_html + "</td>"
+        '<td class="r"><span class="total">'
+        + esc(money(offer.get("total"), currency)) + "</span>"
+        '<span class="ship">' + esc(ship_text) + "</span></td>"
+        '<td class="r"><a class="go" href="' + esc(url) + '" target="_blank" '
+        'rel="nofollow noopener sponsored">' + label + "</a></td>"
         "</tr>"
     )
 
