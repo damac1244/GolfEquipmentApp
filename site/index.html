@@ -111,6 +111,7 @@ img{display:block;max-width:100%}
 .chip:hover{border-color:var(--green-2)}
 .chip[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
 .chipn{margin-left:6px;opacity:.6;font-weight:400;font-variant-numeric:tabular-nums}
+.chip.chip-none{opacity:.45}
 #brands{max-height:220px;overflow-y:auto}
 
 .input{
@@ -362,6 +363,22 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   th,td{padding:9px 10px}
   .mark{font-size:19px;padding:8px 14px 7px}
 }
+/* Phones: a 4-column table pushes the price and the buy button off-screen.
+   Stack each offer as two lines instead: seller and condition on the left,
+   total and button on the right. The header stays for screen readers. */
+@media (max-width:620px){
+  table{min-width:0}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;
+    padding:8px 0;border-bottom:1px solid var(--color-divider)}
+  tbody tr:last-child{border-bottom:0}
+  tbody td{display:block;border:0;padding:2px 12px;background:transparent!important}
+  tbody td:nth-child(1){grid-column:1;grid-row:1}
+  tbody td:nth-child(2){grid-column:1;grid-row:2}
+  tbody td:nth-child(3){grid-column:2;grid-row:1}
+  tbody td:nth-child(4){grid-column:2;grid-row:2;padding-top:6px}
+  tbody tr.best{background:var(--flag-100)}
+}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
@@ -396,7 +413,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     <div class="herosearch">
       <form class="herobox" id="herosearch" role="search" autocomplete="off">
         <label for="hq" style="position:absolute;left:-9999px">Search for a club</label>
-        <input type="search" id="hq" placeholder="Brand, model or loft — e.g. TSR3 driver"
+        <input type="search" id="hq" placeholder="Club or model, e.g. TSR3 driver"
                autocomplete="off" enterkeyhint="search" aria-describedby="herohint"
                aria-expanded="false" aria-controls="suggest" role="combobox">
         <button class="heroclear" type="button" id="heroclear" hidden>Clear</button>
@@ -460,6 +477,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
           <button class="chip" type="button" data-type="putter" aria-pressed="false">Putters</button>
           <button class="chip" type="button" data-type="fairway_wood" aria-pressed="false">Fairways</button>
           <button class="chip" type="button" data-type="hybrid" aria-pressed="false">Hybrids</button>
+          <button class="chip" type="button" data-type="single_iron" aria-pressed="false">Single irons</button>
           <button class="chip" type="button" data-type="golf_balls" aria-pressed="false">Balls</button>
         </div>
       </div>
@@ -576,7 +594,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
 
   var TYPE_PLURAL = {
     driver: "drivers", fairway_wood: "fairway woods", hybrid: "hybrids",
-    iron_set: "iron sets", wedge: "wedges", putter: "putters", golf_balls: "balls"
+    iron_set: "iron sets", single_iron: "single irons", wedge: "wedges", putter: "putters", golf_balls: "balls"
   };
 
   var TYPE_LABEL = {
@@ -688,7 +706,9 @@ footer .kick{color:#fff;font:700 18px var(--display)}
 
   function currentQuery() { return qInput.value.trim(); }
 
-  function matching() {
+  // skipBrand: count what each brand chip would show given every other filter,
+  // so a chip never promises clubs the list will not show.
+  function matching(skipBrand) {
     var q = currentQuery().toLowerCase();
     var words = q ? q.split(/\s+/) : [];
     var list = DATA.clubs.filter(function (c) {
@@ -699,7 +719,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       if (flexFilter && !c.variants.some(function (v) { return v.flex === flexFilter; })) {
         return false;
       }
-      if (brandFilter && brandOf(c) !== brandFilter) return false;
+      if (!skipBrand && brandFilter && brandOf(c) !== brandFilter) return false;
       if (condFilter === "used" && (c.used_from === null || c.used_from === undefined)) return false;
       if (condFilter === "new" && (c.new_from === null || c.new_from === undefined)) return false;
       if (!words.length) return true;
@@ -1074,7 +1094,10 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     return '' +
       '<article class="club">' +
         '<div class="clubrow">' +
-          '<button class="clubhead" type="button" data-id="' + esc(c.id) +
+          // A div acting as a button, not a <button>: the club name inside it is
+          // a link, and a link inside a real button is invalid HTML that some
+          // browsers and screen readers will not follow.
+          '<div class="clubhead" role="button" tabindex="0" data-id="' + esc(c.id) +
             '" aria-expanded="' + isOpen + '">' +
             shot +
             '<span class="clubmain">' +
@@ -1091,7 +1114,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
               '<span class="clubnote">' + esc(noteFor(c)) +
                 ' <span aria-hidden="true">' + (isOpen ? "▲" : "▼") + '</span></span>' +
             '</span>' +
-          '</button>' +
+          '</div>' +
           prices +
         '</div>' +
         verdict + condBox + body +
@@ -1106,9 +1129,17 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       ? "Results for “" + currentQuery() + "”"
       : (sortBy === "saving" ? "Today’s biggest price gaps" : "Today’s best prices");
 
+    updateHandNote();
+    updateBrandCounts();
+
     if (!list.length) {
       moreBtn.hidden = true;
+      // Name what is switched on: the usual cause of an empty list is a filter
+      // or a search left over from earlier that the visitor has forgotten.
+      var on = filterSummary();
+      if (currentQuery()) on.unshift("search \u201c" + currentQuery() + "\u201d");
       emptyState("Nothing matched that.",
+        (on.length ? "Switched on: " + esc(on.join(" \u00b7 ")) + ". " : "") +
         "Try a brand or a model name — &ldquo;Ping&rdquo;, &ldquo;TSR&rdquo;, " +
         "&ldquo;Pro V1&rdquo; — or clear the filters.");
       return;
@@ -1118,25 +1149,31 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       return card(viewOf(c) || c);
     }).join("");
 
-    // Say out loud what a handedness filter is hiding. Most sellers never
-    // state it, so the filtered list is far smaller than the real choice —
-    // and a lefty should not conclude the site has nothing for them.
-    if (handFilter && DATA) {
-      var silent = DATA.clubs.filter(function (c) {
-        return !c.variants.some(function (v) { return v.dex; });
-      }).length;
-      handNote.textContent = silent
-        ? silent.toLocaleString() + " more clubs are hidden because the seller never said " +
-          "which hand they are for. Clear this filter to see them."
-        : "";
-      handNote.hidden = !silent;
-    } else {
-      handNote.hidden = true;
-    }
-
     var left = list.length - shown;
     moreBtn.hidden = left <= 0;
     if (left > 0) moreBtn.textContent = "Show " + Math.min(PAGE, left) + " more · " + left + " left";
+  }
+
+  // Say out loud what a handedness filter is hiding. Most sellers never
+  // state it, so the filtered list is far smaller than the real choice —
+  // and a lefty should not conclude the site has nothing for them. Counted
+  // against the other filters and the search, so the number is the clubs
+  // this filter alone is hiding; and updated even when nothing matched,
+  // which is when it matters most.
+  function updateHandNote() {
+    if (!handFilter || !DATA) { handNote.hidden = true; return; }
+    var hand = handFilter;
+    handFilter = "";
+    var silent = matching().filter(function (c) {
+      return !c.variants.some(function (v) { return v.dex; });
+    }).length;
+    handFilter = hand;
+    handNote.textContent = silent === 1
+      ? "1 more club is hidden because the seller never said which hand it is " +
+        "for. Clear this filter to see it."
+      : silent.toLocaleString() + " more clubs are hidden because the seller never " +
+        "said which hand they are for. Clear this filter to see them.";
+    handNote.hidden = !silent;
   }
 
   // Search, filter and sort live in the address bar, so a result can be shared
@@ -1186,6 +1223,14 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     });
     if (!names.length) { brands.hidden = true; return; }
 
+    // A brand from the address bar has to name a chip, or the page shows
+    // nothing with no chip lit to say why. Match it the way brandOf() does
+    // ("ping" -> "PING", "Vokey" -> "Titleist") and drop it if it is unknown.
+    if (brandFilter && !counts[brandFilter]) {
+      var want = (BRAND_PARENT[brandFilter.toLowerCase()] || brandFilter).toLowerCase();
+      brandFilter = names.filter(function (n) { return n.toLowerCase() === want; })[0] || "";
+    }
+
     brands.innerHTML = '<button class="chip" type="button" data-brand="" ' +
       'aria-pressed="true">All</button>' +
       names.map(function (n) {
@@ -1194,6 +1239,24 @@ footer .kick{color:#fff;font:700 18px var(--display)}
           '<span class="chipn">' + counts[n] + '</span></button>';
       }).join("");
     press(brands, "data-brand", brandFilter);
+  }
+
+  // Brand chip numbers follow the other filters, so "Titleist 116" becomes
+  // "Titleist 21" once Drivers is on. A brand with none left is dimmed.
+  function updateBrandCounts() {
+    var counts = {};
+    matching(true).forEach(function (c) {
+      var b = brandOf(c);
+      if (b) counts[b] = (counts[b] || 0) + 1;
+    });
+    Array.prototype.forEach.call(brands.querySelectorAll(".chip[data-brand]"), function (b) {
+      var name = b.getAttribute("data-brand");
+      if (!name) return;
+      var n = counts[name] || 0;
+      var el = b.querySelector(".chipn");
+      if (el) el.textContent = n;
+      b.classList.toggle("chip-none", n === 0);
+    });
   }
 
   function buildFlexChips() {
@@ -1205,6 +1268,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       .concat(Object.keys(seen).filter(function (f) {
         return FLEX_ORDER.indexOf(f) === -1;
       }).sort());
+    if (flexFilter && codes.indexOf(flexFilter) === -1) flexFilter = "";
     if (!codes.length) { flexes.hidden = true; return; }
 
     flexes.innerHTML = '<button class="chip" type="button" data-flex="" ' +
@@ -1226,6 +1290,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   function readURL() {
     var u = new URLSearchParams(location.search);
     qInput.value = u.get("q") || "";
+    hInput.value = qInput.value;
+    hClear.hidden = !qInput.value.trim();
     var t = u.get("type") || "";
     typeFilter = TYPE_PLURAL[t] ? t : "";
     var c = u.get("cond") || "";
@@ -1269,6 +1335,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       var gid = g.getAttribute("data-grade");
       gradeOpen[gid] = !gradeOpen[gid];
       render();
+      var g2 = results.querySelector('.condbtn[data-grade="' + gid.replace(/"/g, '\\"') + '"]');
+      if (g2) g2.focus({ preventScroll: true });
       return;
     }
     var btn = e.target.closest(".clubhead");
@@ -1276,6 +1344,19 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     var id = btn.getAttribute("data-id");
     open[id] = !open[id];
     render();
+    // render() rebuilds the list, so the button that was pressed is gone.
+    // Put focus back on its replacement, or a keyboard user is thrown back
+    // to the top of the page.
+    var again = results.querySelector('.clubhead[data-id="' + id.replace(/"/g, '\\"') + '"]');
+    if (again) again.focus({ preventScroll: true });
+  });
+
+  // Enter and Space open a row from the keyboard, as they would on a button.
+  results.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    if (!e.target.classList || !e.target.classList.contains("clubhead")) return;
+    e.preventDefault();
+    e.target.click();
   });
 
   filters.addEventListener("click", function (e) {
@@ -1327,7 +1408,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   });
 
   document.getElementById("clear").addEventListener("click", function () {
-    qInput.value = ""; typeFilter = ""; condFilter = ""; handFilter = "";
+    qInput.value = ""; hInput.value = ""; hClear.hidden = true;
+    typeFilter = ""; condFilter = ""; handFilter = "";
     flexFilter = ""; brandFilter = ""; sortBy = "sellers";
     press(filters, "data-type", ""); press(conds, "data-cond", "");
     press(hands, "data-hand", ""); press(sorts, "data-sort", "sellers");
@@ -1351,7 +1433,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   var tabSum = document.getElementById("tabsum");
 
   var TYPE_CHIP = {
-    driver: "Drivers", iron_set: "Irons", wedge: "Wedges", putter: "Putters",
+    driver: "Drivers", iron_set: "Irons", single_iron: "Single irons", wedge: "Wedges", putter: "Putters",
     fairway_wood: "Fairways", hybrid: "Hybrids", golf_balls: "Balls"
   };
 
@@ -1395,6 +1477,9 @@ footer .kick{color:#fff;font:700 18px var(--display)}
 
   var timer;
   qInput.addEventListener("input", function () {
+    // Keep the hero box showing the query the results are for.
+    hInput.value = qInput.value;
+    hClear.hidden = !qInput.value.trim();
     clearTimeout(timer);
     timer = setTimeout(refresh, 140);
   });
@@ -1480,6 +1565,9 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       e.preventDefault();
       runHeroSearch(suggList[suggIdx].name);
     } else if (e.key === "Escape") {
+      // Close the list only. Without this, a search field's default Escape
+      // also wipes what was typed.
+      e.preventDefault();
       closeSuggest();
     }
   });
@@ -1552,6 +1640,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
 
       buildFlexChips();
       buildBrandChips();
+      writeURL();   // drops any brand or flex the chips could not honour
 
       document.getElementById("footblurb").textContent =
         "New and used golf equipment prices from " + d.retailer_count.toLocaleString() +

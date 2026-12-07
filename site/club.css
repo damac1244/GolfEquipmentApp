@@ -76,3 +76,24 @@ tr.best{box-shadow:inset 4px 0 0 var(--flag)}
   .shot{width:84px;height:84px}
   th,td{padding:9px 11px}
 }
+
+/* Phones: a 4-column table pushes the price and the buy button off-screen.
+   Stack each offer as two lines instead: seller and condition on the left,
+   total and button on the right. The header stays for screen readers. */
+@media (max-width:620px){
+  table{min-width:0}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;
+    padding:8px 0;border-bottom:1px solid var(--color-divider)}
+  tbody tr:last-child{border-bottom:0}
+  tbody td{display:block;border:0;padding:2px 12px;background:transparent!important}
+  tbody td:nth-child(1){grid-column:1;grid-row:1}
+  tbody td:nth-child(2){grid-column:1;grid-row:2}
+  tbody td:nth-child(3){grid-column:2;grid-row:1}
+  tbody td:nth-child(4){grid-column:2;grid-row:2;padding-top:6px}
+  tbody tr.best{background:var(--flag-100)}
+}
+/* A dead product photo falls back to the type label, as on the homepage. */
+.shot.noimg img{display:none}
+.shot .ph{display:none}
+.shot.noimg .ph,.shot>.ph:only-child{display:block}

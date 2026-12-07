@@ -312,25 +312,31 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
         if best_used["total"] < best_new["total"]:
             headline = (f"Cheapest used is {money(gap, currency)} less than cheapest "
                         f"new, delivered.")
+        elif gap < 0.005:
+            headline = "Cheapest new and cheapest used cost the same, delivered."
         else:
-            headline = (f"New is {money(gap, currency)} cheaper than the only used "
-                        f"listing, delivered.")
+            headline = (f"New is {money(gap, currency)} cheaper than the cheapest "
+                        f"used listing, delivered.")
     elif best_used:
         headline = "Only used listings right now — no seller we reach has it new."
+    elif len({o.get("retailer") for o in offers}) == 1:
+        headline = "Only one seller lists this club, so there is no other price to compare it with yet."
     else:
         spread = club.get("spread") or 0
         headline = (f"{money(spread, currency)} between the cheapest and dearest "
                     f"seller." if spread >= 1
-                    else "Every seller is within a pound or two of the others.")
+                    else "Prices are close together across sellers.")
 
     rows = "".join(
         offer_row(o, currency, is_best=(o is cheapest)) for o in offers
     )
 
+    # A dead image link falls back to the type label instead of a broken icon.
+    placeholder = f'<span class="ph">{esc(type_label.lower())}</span>'
     shot = (f'<img src="{esc(club["image"])}" alt="" loading="lazy" '
-            f'decoding="async" referrerpolicy="no-referrer">'
-            if club.get("image") else
-            f'<span class="ph">{esc(type_label.lower())}</span>')
+            f'decoding="async" referrerpolicy="no-referrer" '
+            f'onerror="this.parentNode.classList.add(\'noimg\')">' + placeholder
+            if club.get("image") else placeholder)
 
     price_block = ""
     if offers:
