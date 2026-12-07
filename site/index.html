@@ -65,6 +65,9 @@
 
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
+/* Elements the script hides with the hidden attribute must stay hidden even
+   when a class gives them a display value (the "Show more" button did not). */
+[hidden]{display:none!important}
 body{
   margin:0;background:var(--color-bg);color:var(--color-text);
   font-family:var(--font);font-size:16px;line-height:1.55;font-weight:400;
