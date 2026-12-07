@@ -55,6 +55,22 @@ AWIN_FEED_IDS = os.getenv("AWIN_FEED_IDS", "")
 # products and 5% otherwise, so the conservative number is the honest default.
 AWIN_DEFAULT_RATE = float(os.getenv("AWIN_DEFAULT_RATE", "0.05"))
 
+# --- eBay (Browse API + eBay Partner Network) --------------------------------
+# Used stock and links that earn. See app/adapters/ebay.py.
+EBAY_CLIENT_ID = os.getenv("EBAY_CLIENT_ID")
+EBAY_CLIENT_SECRET = os.getenv("EBAY_CLIENT_SECRET")
+# EPN campaign id. Without it links still work but earn nothing.
+EBAY_CAMPAIGN_ID = os.getenv("EBAY_CAMPAIGN_ID") or ""
+EBAY_MARKETPLACE = os.getenv("EBAY_MARKETPLACE") or "EBAY_US"
+EBAY_COUNTRY = os.getenv("EBAY_COUNTRY") or "US"
+EBAY_CURRENCY = os.getenv("EBAY_CURRENCY") or "USD"
+# eBay US "Golf Clubs" category. Keeps out headcovers, grips and shafts.
+# Empty secrets arrive as "" in GitHub Actions, hence `or`, not a default.
+EBAY_CATEGORY_IDS = os.getenv("EBAY_CATEGORY_IDS") or "115280"
+EBAY_PER_QUERY = int(os.getenv("EBAY_PER_QUERY") or "100")
+# EPN pays by category and changes rates; this is a flag, not accounting.
+EBAY_DEFAULT_RATE = float(os.getenv("EBAY_DEFAULT_RATE") or "0.02")
+
 # --- Shopping search (web-wide prices, no partnership needed) --------------
 # Prices from every merchant, including ones you have no affiliate deal with.
 # These rows earn nothing -- see app/adapters/shopping.py for the tradeoffs.

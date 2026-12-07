@@ -166,6 +166,9 @@ def group_into_clubs(variants: list[dict]) -> list[dict]:
             comparable = [o for v in vs for o in v["offers"]]
 
         best = min(o["total"] for o in comparable)
+        lead = next((v for v in vs
+                     if any(o["total"] == best for o in v["offers"] if o in comparable)),
+                    vs[0])
 
         # The saving we advertise is the biggest gap WITHIN one variant — a
         # price difference on an identical item, which someone can actually
@@ -197,9 +200,11 @@ def group_into_clubs(variants: list[dict]) -> list[dict]:
             "new_from": min(new_from) if new_from else None,
             "used_from": min(used_from) if used_from else None,
             "suspect_count": sum(v["suspect_count"] for v in vs),
-            "is_low": any(v["is_low"] for v in vs),
-            "lowest_90d": min([v["lowest_90d"] for v in vs
-                               if v["lowest_90d"] is not None], default=None),
+            # Both come from the variant that holds the headline price. Taking
+            # the minimum across every fitting compared a full set's price
+            # today with a single iron's price last month.
+            "is_low": lead["is_low"],
+            "lowest_90d": lead["lowest_90d"],
             "variants": vs,
         })
 
@@ -248,6 +253,16 @@ def flag_foreign_currencies(offers: list[dict]) -> int:
             o["suspect"] = True
             o["suspect_reason"] = "currency"
     return flagged
+
+
+def plausible_floor(totals: list[float]) -> float:
+    """The lowest total that can still be the same item, by the same rule
+    flag_quantity_outliers uses. 0 when there is too little to judge."""
+    if len(totals) < 2:
+        return 0.0
+    if len(totals) >= MIN_OFFERS_FOR_MEDIAN:
+        return median(totals) * QUANTITY_OUTLIER_RATIO
+    return max(totals) * SMALL_GROUP_MAX_RATIO
 
 
 def flag_quantity_outliers(offers: list[dict]) -> int:
@@ -365,7 +380,14 @@ def build(conn: sqlite3.Connection, min_offers: int, include_used: bool) -> dict
              GROUP BY observed_on ORDER BY observed_on
         """, (p["id"],))]
 
-        lows = [h["low"] for h in history]
+        # The history table keeps every seller's daily price, including the
+        # ones flagged above as a different item (a single iron filed under a
+        # set, a used club, a three-pack). Left in, one of those becomes the
+        # "90-day low" and the page claims a $500 set was once $75. Hold the
+        # history to the same floor the current offers have to clear.
+        floor = plausible_floor([o["total"] for o in offers])
+        lows = [h["low"] for h in history if h["low"] >= floor]
+        history = [h for h in history if h["low"] >= floor]
         products.append({
             "id": p["id"],
             "name": p["display_name"],

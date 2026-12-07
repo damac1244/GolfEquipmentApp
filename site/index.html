@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bagdrop — Golf club price comparison</title>
 <meta name="description" content="Compare what every seller charges for the same driver, iron set, wedge or putter — new and used, ranked by the total you pay. Updated daily.">
-<meta name="theme-color" content="#131211">
+<meta name="theme-color" content="#0f3d2a">
 <link rel="canonical" href="https://thebagdropgolf.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -16,339 +16,346 @@
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
 /* ──────────────────────────────────────────────────────────────────────────
-   Bagdrop — "Modernist" design system, page-level palette.
-   Ported from the Claude Design canvas: the system ships light with a red
-   accent, and the page overrides every token to this dark slate set. Square
-   corners throughout, Archivo 800 for anything structural.
+   Bagdrop — "Clubhouse" design. December 2026.
+
+   The idea: the hand-slotted leaderboard by the 18th green. White board,
+   fairway-green band, condensed scoreboard lettering for names and prices,
+   flag yellow for the one thing that matters on a row (the best total).
+
+   Class names and the JS are unchanged from the Modernist version; only the
+   look moved. The two colours that carry meaning on every price still do:
+     --new   steel blue   (boxed, unused)
+     --used  bunker sand  (pre-owned)
+   Don't repurpose them.
    ────────────────────────────────────────────────────────────────────────── */
 :root{
-  --color-bg:#131211;
-  --color-surface:#1c1b1a;
-  --color-text:#f3f2f2;
-  --color-divider:color-mix(in srgb,#f3f2f2 22%,transparent);
+  --green:#0f3d2a;
+  --green-2:#1d5b3f;
+  --flag:#f2c230;
+  --flag-100:#fdf3cf;
 
-  --n100:#2a2827; --n200:#302e2d; --n300:#3b3938; --n400:#514e4d;
-  --n500:#6e6a69; --n600:#8d8988; --n700:#adaaa9; --n800:#d3d0cf; --n900:#eae7e7;
+  --color-bg:#ffffff;
+  --color-surface:#f3f7f4;
+  --color-text:#0e2418;
+  --color-divider:#d6e0d9;
 
-  --color-accent:#7aa8b4;
-  --accent-300:#27505c; --accent-400:#3a6b7a; --accent-500:#5b8f9e;
-  --accent-600:#7fa9b6; --accent-800:#c9dde3;
+  --n100:#eef3ef; --n200:#e3ebe5; --n300:#d6e0d9; --n400:#b9c7bd;
+  --n500:#8a9a8f; --n600:#5d6f63; --n700:#4a5b50; --n800:#33443a; --n900:#1d2e24;
 
-  /* The two colours that carry meaning on every price in the site. */
-  --new:#5b8f9e;
-  --used:#adc16b;
-  --used-100:#1e2414;
-  --used-300:#4a5a24;
-  --used-ink:#1b2209;
+  --color-accent:#1d5b3f;
+  --accent-300:#e6efe9; --accent-400:#1d5b3f; --accent-500:#0f3d2a;
+  --accent-600:#1d5b3f; --accent-800:#1d5b3f;
 
-  --font:"Archivo",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --new:#235e8c;
+  --new-100:#e9f1f8;
+  --used:#9a6512;
+  --used-100:#faf1df;
+  --used-300:#e7cf9f;
+  --used-ink:#3d2804;
+
+  --font:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --wrap:1240px;
-  --pad:min(32px,5vw);
-  color-scheme:dark;
+  --pad:max(16px,min(32px,5vw));
+  color-scheme:light;
 }
 
-*,*::before,*::after{box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0;background:var(--color-bg);color:var(--color-text);
-  font-family:var(--font);font-size:15px;line-height:1.55;font-weight:400;
-  -webkit-font-smoothing:antialiased;
+  font-family:var(--font);font-size:16px;line-height:1.55;font-weight:400;
+  -webkit-font-smoothing:antialiased;overflow-x:clip;
   display:flex;flex-direction:column;min-height:100vh;
 }
-h1,h2,h3{font-family:var(--font);font-weight:800;line-height:1.12;letter-spacing:-.02em;margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
 p{margin:0}
-a{color:var(--accent-800);text-underline-offset:3px}
-a:hover{color:var(--color-text)}
+a{color:var(--green-2);text-underline-offset:3px}
+a:hover{color:var(--green)}
 img{display:block;max-width:100%}
 :focus{outline:none}
-:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
-::selection{background:color-mix(in srgb,var(--color-accent) 30%,transparent)}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+::selection{background:var(--flag-100)}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 .wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:var(--pad);width:100%}
 
-/* The system's small-caps label. Used everywhere a field needs naming. */
-.kick{font:800 9px var(--font);letter-spacing:.14em;text-transform:uppercase;
-  color:color-mix(in srgb,#f3f2f2 58%,transparent)}
+/* Field names. Sentence case, readable size: the old 9px tracked capitals
+   were the most machine-made thing on the page. */
+.kick{font:600 13px/1.35 var(--font);color:var(--n600)}
 
 /* — buttons, chips, inputs — */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  cursor:pointer;text-decoration:none;font-family:var(--font);font-weight:800;
-  font-size:14px;line-height:1.2;color:var(--color-text);
-  background:transparent;border:1px solid transparent;padding:8px 14px;border-radius:0;
+  cursor:pointer;text-decoration:none;font:600 15px/1.2 var(--font);
+  color:var(--color-text);background:transparent;border:1px solid transparent;
+  padding:10px 16px;border-radius:6px;min-height:44px;
 }
-.btn-primary{background:var(--accent-400);color:#f3f2f2}
-.btn-primary:hover{background:var(--accent-500)}
-.btn-primary:active{background:var(--accent-300)}
+.btn-primary{background:var(--flag);color:var(--green)}
+.btn-primary:hover{background:#ffd34d}
 .btn-secondary{border-color:var(--color-divider)}
-.btn-secondary:hover{background:color-mix(in srgb,#f3f2f2 7%,transparent)}
-.btn-ghost{color:var(--color-accent);padding-inline:4px}
-.btn-ghost:hover{background:color-mix(in srgb,var(--color-accent) 10%,transparent)}
+.btn-secondary:hover{background:var(--n100)}
+.btn-ghost{color:var(--green-2);padding-inline:4px;text-decoration:underline}
+.btn-ghost:hover{color:var(--green)}
 
 .chip{
-  font:800 10px var(--font);letter-spacing:.08em;text-transform:uppercase;
-  padding:6px 10px;border:1px solid var(--color-divider);cursor:pointer;
-  background:transparent;color:var(--color-text);white-space:nowrap;border-radius:0;
+  font:600 14px/1 var(--font);padding:0 14px;min-height:38px;
+  border:1px solid var(--color-divider);cursor:pointer;border-radius:19px;
+  background:#fff;color:var(--color-text);white-space:nowrap;
 }
-.chip:hover{background:color-mix(in srgb,#f3f2f2 9%,transparent)}
-.chip[aria-pressed="true"]{background:var(--accent-400);color:#f3f2f2;border-color:var(--accent-400)}
+.chip:hover{border-color:var(--green-2)}
+.chip[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+.chipn{margin-left:6px;opacity:.6;font-weight:400;font-variant-numeric:tabular-nums}
+#brands{max-height:220px;overflow-y:auto}
 
 .input{
-  width:100%;min-height:36px;padding:8px 10px;font:inherit;font-size:14px;
-  color:var(--color-text);caret-color:var(--color-accent);background:var(--color-surface);
-  border:1px solid var(--color-divider);border-radius:0;
+  width:100%;min-height:44px;padding:8px 12px;font:inherit;font-size:16px;
+  color:var(--color-text);background:#fff;
+  border:1px solid var(--color-divider);border-radius:6px;
 }
 .input::placeholder{color:var(--n500)}
-.input:hover{border-color:color-mix(in srgb,#f3f2f2 45%,transparent)}
-.input:focus-visible{border-color:var(--color-accent);outline-offset:0}
+.input:focus-visible{border-color:var(--green-2);outline:3px solid var(--flag);outline-offset:0}
 
 .row{display:flex;align-items:center;gap:10px}
 
-/* — sticky header — */
-.masthead{position:sticky;top:0;z-index:6;background:var(--color-bg);
-  border-bottom:2px solid var(--color-divider)}
-.masthead .wrap{display:flex;align-items:center;gap:min(28px,3vw);flex-wrap:wrap;min-height:64px;padding-block:10px}
-.mark{display:flex;align-items:center;gap:9px;font:800 20px/1 var(--font);
-  letter-spacing:-.02em;color:inherit;text-decoration:none;flex:none}
-.mark span{width:13px;height:13px;background:var(--color-accent);flex:none}
-.headsearch{display:flex;gap:8px;flex:1 1 min(100%,320px);min-width:0}
+/* — masthead: the green band starts here and runs through the hero — */
+.masthead{position:sticky;top:0;z-index:6;background:var(--green);color:#fff}
+.masthead .wrap{display:flex;align-items:center;gap:12px min(28px,3vw);flex-wrap:wrap;min-height:64px;padding-block:10px}
+.mark{display:flex;align-items:center;gap:10px;font:700 28px/1 var(--display);
+  color:#fff;text-decoration:none;flex:none}
+.mark:hover{color:#fff}
+/* The pin flag, drawn in CSS so the markup stays one span. */
+.mark span{position:relative;width:16px;height:26px;flex:none;
+  background:linear-gradient(#fff,#fff) 1px 0/2px 100% no-repeat}
+.mark span::after{content:"";position:absolute;left:3px;top:1px;
+  border-left:13px solid var(--flag);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.headsearch{display:flex;gap:8px;flex:1 1 min(100%,320px);min-width:0;max-width:520px;margin-left:auto}
+.masthead .input{border-color:transparent}
 
-/* — the band that says how fresh this is — */
-.syncbar{border-bottom:1px solid var(--color-divider);
-  background:color-mix(in srgb,var(--color-accent) 14%,#131211)}
+/* — freshness line — */
+.syncbar{background:var(--green);color:#cfe0d5;border-top:1px solid #ffffff1f}
 .syncbar .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:8px}
-.syncdetail{font:400 10.5px/1.4 var(--font);margin-top:2px;color:var(--n700)}
+.syncbar .kick{color:#fff;font-weight:600}
+.syncdetail{font:400 13px/1.4 var(--font);margin-top:2px;color:#b9d0c2}
+.syncbar .chip{background:transparent;color:#fff;border-color:#ffffff55;min-height:34px}
+.syncbar .chip:hover{border-color:#fff}
 
-/* — hero — */
-/* No overflow:hidden here. The typeahead is a child of the hero and has to
-   hang below it; clipping the hero clips the dropdown. The three background
-   layers are all inset:0, so there is nothing to clip anyway — and z-index
-   lifts the hero's stacking context above the feed, which the price panels
-   would otherwise paint over. */
-.hero{position:relative;isolation:isolate;z-index:2;
-  border-bottom:2px solid var(--color-accent);
-  padding:min(76px,9vw) 0 min(40px,5vw)}
-.hero::before,.hero::after{content:"";position:absolute;inset:0}
-.hero::before{z-index:-3;background-image:url("hero.webp");background-size:cover;
-  background-position:50% 42%;filter:grayscale(1) contrast(1.12) brightness(.72)}
-.hero::after{z-index:-2;background:#4e7a86;mix-blend-mode:color;opacity:.62}
-.hero-tint{position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(100deg,#131211 6%,color-mix(in srgb,#131211 82%,transparent) 40%,
-    color-mix(in srgb,#131211 34%,transparent) 78%,color-mix(in srgb,#0e1a3d 55%,transparent) 100%)}
-.hero h1{font-size:min(64px,9.5vw);line-height:.95;letter-spacing:-.04em;margin:0;
-  max-width:20ch;text-wrap:pretty;text-shadow:0 2px 24px rgba(10,12,20,.55)}
-.hero h1 em{font-style:normal;color:var(--used)}
-.hero h1 em.is-new{color:var(--color-accent)}
+/* — hero: the search, on the green, with the flag line under it — */
+/* No overflow:hidden: the typeahead hangs below the hero. z-index lifts it
+   above the feed. */
+.hero{position:relative;isolation:isolate;z-index:2;background:var(--green);color:#fff;
+  padding:min(56px,8vw) 0 min(44px,6vw)}
+/* Mowing stripes: the one piece of scenery, faint enough to sit behind text. */
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;
+  background:repeating-linear-gradient(105deg,#ffffff00 0 90px,#ffffff0d 90px 180px)}
+.hero-tint{display:none}
+.hero h1{font-size:clamp(38px,6vw,64px);line-height:1;letter-spacing:-.015em;margin:0;
+  max-width:24ch;text-wrap:balance;font-weight:800}
+.hero h1 em{font-style:normal;color:inherit}
+.hero h1 em.is-new{color:inherit}
 
-/* The search box is the hero's whole job now, so it gets the 2px frame the
-   design reserves for the one control that matters on a screen. */
-.herosearch{position:relative;margin-top:24px;max-width:680px}
-.herobox{display:flex;border:2px solid var(--color-text);background:var(--color-bg)}
+.herosearch{position:relative;margin-top:26px;max-width:720px}
+.herobox{display:flex;background:#fff;border-radius:8px;padding:5px;gap:4px;
+  box-shadow:0 10px 30px #00000033}
 .herobox input{flex:1;min-width:0;background:transparent;border:0;outline:0;
-  color:var(--color-text);font:400 min(17px,4.2vw) var(--font);padding:16px;
-  -webkit-appearance:none;appearance:none}
+  color:var(--color-text);font:400 17px var(--font);padding:12px 12px;
+  -webkit-appearance:none;appearance:none;border-radius:5px}
 .herobox input::-webkit-search-cancel-button{display:none}
-.herobox input:focus-visible{outline:2px solid var(--color-accent);outline-offset:-2px}
-.heroclear{background:none;border:0;color:var(--n700);font:800 11px var(--font);
-  letter-spacing:.1em;text-transform:uppercase;padding:0 12px;cursor:pointer}
+.herobox input:focus-visible{outline:3px solid var(--flag);outline-offset:0}
+.heroclear{background:none;border:0;color:var(--n600);font:600 14px var(--font);
+  padding:0 10px;cursor:pointer;min-height:44px}
 .heroclear:hover{color:var(--color-text)}
-.herogo{background:var(--used);color:#1b2209;border:0;cursor:pointer;white-space:nowrap;
-  flex:none;padding:0 min(24px,4vw);font:800 13px var(--font);min-height:48px}
-.herogo:hover{background:#bccd80}
-.herohint{margin-top:12px;text-transform:none;letter-spacing:0;font-weight:400;
-  font-size:13px;color:var(--n800)}
+.herogo{background:var(--flag);color:var(--green);border:0;cursor:pointer;white-space:nowrap;
+  flex:none;padding:0 min(22px,4vw);font:700 19px var(--display);min-height:48px;border-radius:5px}
+.herogo:hover{background:#ffd34d}
+.herohint{margin-top:14px;font-size:15px;color:#cfe0d5}
 
-/* Typeahead. Suggestions come from the clubs we actually carry, so an empty
-   dropdown is itself the answer: we do not track that club. */
-.suggest{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--color-surface);
-  border:2px solid var(--color-text);border-top:0;max-height:min(340px,52vh);overflow:auto}
+/* Typeahead. Suggestions come from the clubs we actually carry. */
+.suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:#fff;
+  color:var(--color-text);border-radius:8px;box-shadow:0 14px 40px #00000040;
+  max-height:min(360px,52vh);overflow:auto}
 .sugg{display:flex;flex-wrap:wrap;width:100%;gap:4px 12px;align-items:baseline;
   background:none;border:0;border-bottom:1px solid var(--color-divider);
-  color:var(--color-text);padding:12px 16px;min-height:48px;cursor:pointer;text-align:left}
+  color:var(--color-text);padding:12px 16px;min-height:48px;cursor:pointer;text-align:left;font:inherit}
 .sugg:last-child{border-bottom:0}
 .sugg:hover,.sugg[aria-selected="true"]{background:var(--accent-300)}
-.sugg b{font:800 15px var(--font)}
-.sugg .sk{font-size:12px;color:var(--n700)}
-.sugg .sp{margin-left:auto;font-size:12px;white-space:nowrap}
+.sugg b{font:700 18px var(--display)}
+.sugg .sk{font-size:13px;color:var(--n600)}
+.sugg .sp{margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap}
 
-/* — two columns: filters, then the feed — */
-.columns{display:flex;flex-wrap:wrap;gap:min(36px,4vw);padding-block:min(32px,4vw)}
+/* — filters, then the board — */
+.columns{display:flex;flex-wrap:wrap;gap:min(32px,4vw);padding-block:min(36px,5vw)}
 .side{flex:1 1 240px;max-width:100%}
 .feed{flex:99 1 min(100%,520px);min-width:0}
-.sidehead{padding-bottom:10px;border-bottom:2px solid var(--color-divider)}
+.sidehead{padding-bottom:10px;border-bottom:1px solid var(--color-divider);font:700 20px var(--display);color:var(--color-text)}
 .sideblock{padding:16px 0;border-bottom:1px solid var(--color-divider)}
+.sideblock > .kick:first-child{font:700 17px var(--display);color:var(--color-text)}
 .sideblock .row{gap:6px;flex-wrap:wrap;margin-top:10px}
-.feedhead{display:flex;align-items:center;gap:12px;padding-bottom:10px;
-  border-bottom:2px solid var(--color-divider);flex-wrap:wrap}
-.feedhead h2{font-size:min(24px,5.5vw);letter-spacing:-.02em}
+.feedhead{display:flex;align-items:baseline;gap:12px;padding-bottom:12px;
+  border-bottom:3px solid var(--green);flex-wrap:wrap}
+.feedhead h2{font-size:clamp(30px,4vw,40px);font-weight:800}
 .feedhead .kick{margin-left:auto}
 
-/* — one club in the feed — */
-.club{border-bottom:1px solid var(--color-divider);padding:18px 0}
-/* The row is no longer one big button: the price panels are their own links
-   out, and a button cannot legally contain one. */
-.clubrow{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:stretch}
+/* — one club: a leaderboard row — */
+.club{border-bottom:1px solid var(--color-divider);padding:20px 0}
+.clubrow{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:stretch}
 .clubhead{display:flex;gap:14px;align-items:flex-start;flex:1 1 220px;min-width:0;
-  text-align:left;background:none;border:0;color:inherit;
-  padding:0;cursor:pointer;font:inherit}
+  text-align:left;background:none;border:0;color:inherit;padding:0;cursor:pointer;font:inherit}
 .clubhead:hover .clubname{text-decoration:underline;text-underline-offset:3px}
-.shot{width:64px;height:64px;flex:none;background:var(--n100);
-  display:flex;align-items:center;justify-content:center;overflow:hidden}
-.shot img{width:100%;height:100%;object-fit:contain;padding:6px;filter:grayscale(1) contrast(1.08)}
-.shot.empty{background-image:repeating-linear-gradient(135deg,
-  color-mix(in srgb,#f3f2f2 13%,transparent) 0 2px,transparent 2px 7px)}
-.shot .ph{display:none;font:400 9px ui-monospace,Menlo,monospace;color:var(--n600)}
+.shot{width:72px;height:72px;flex:none;background:#fff;border:1px solid var(--color-divider);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.shot img{width:100%;height:100%;object-fit:contain;padding:6px}
+.shot.empty{background:var(--n100)}
+.shot .ph{display:none;font:600 12px var(--font);color:var(--n600)}
 .shot.empty .ph{display:block}
 .shot.empty img{display:none}
 .clubmain{flex:1 1 200px;min-width:0}
-.clubname{font:800 min(19px,4.6vw)/1.15 var(--font)}
+.clubname{font:700 clamp(21px,2.4vw,25px)/1.08 var(--display)}
 a.clublink{color:inherit;text-decoration:none}
 a.clublink:hover{text-decoration:underline;text-underline-offset:3px}
-a.clublink:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
-.cut{font:800 11px var(--font);letter-spacing:.06em;padding:4px 8px;
-  background:var(--used);color:var(--used-ink);flex:none}
-.flagpill{font:800 10px var(--font);letter-spacing:.06em;padding:3px 7px;
-  border:1px solid var(--color-divider);color:var(--n700);flex:none}
-.clubnote{font:400 11px/1.4 var(--font);margin-top:10px;color:var(--n600)}
+.cut{font:700 15px/1 var(--display);padding:4px 8px;border-radius:4px;
+  background:var(--green);color:#fff;flex:none}
+.flagpill{font:600 13px/1 var(--font);padding:4px 8px;border-radius:4px;
+  background:var(--flag);color:var(--green);flex:none}
+.clubnote{font:400 13px/1.45 var(--font);margin-top:10px;color:var(--n600)}
 .clubprices{display:flex;flex:0 1 auto;gap:22px;align-items:flex-end}
 .clubprices > span{display:flex;flex-direction:column}
 .clubprices .kick{display:block}
-.clubprices b{display:block;font:800 min(28px,6vw)/1 var(--font);margin-top:5px}
-.clubprices .alt{display:block;font:800 16px/1 var(--font);margin-top:5px;opacity:.5}
+.clubprices b{display:block;font:700 clamp(26px,3vw,32px)/1 var(--display);margin-top:5px}
+.clubprices .alt{display:block;font:700 18px/1 var(--display);margin-top:5px;opacity:.55}
 
 /* — the new/used pair — */
-/* Two panels, side by side, each carrying a delivered total. The border is
-   what marks the cheaper one, so the comparison survives without colour. */
 .pair{flex:2 1 380px;min-width:0;display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.panel{position:relative;padding:12px 14px;border:2px solid transparent;text-align:left;
-  font:inherit;color:var(--color-text);min-width:0}
-.panel.p-new{background:var(--accent-300)}
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.panel{position:relative;padding:12px 14px;border:2px solid transparent;border-radius:8px;
+  text-align:left;font:inherit;color:var(--color-text);min-width:0}
+.panel.p-new{background:var(--new-100)}
 .panel.p-used{background:var(--used-100)}
 .panel.win.p-new{border-color:var(--new)}
 .panel.win.p-used{border-color:var(--used)}
-.panel.none{background:var(--n100);color:var(--n700)}
-.panel .badge{position:absolute;top:-2px;right:-2px;font:800 9px var(--font);
-  letter-spacing:.1em;text-transform:uppercase;padding:4px 7px}
-.panel.p-new .badge{background:var(--new);color:#0d1b1f}
-.panel.p-used .badge{background:var(--used);color:var(--used-ink)}
-.panel .amt{display:block;font:800 min(28px,6.5vw)/1 var(--font);margin-top:6px}
-.panel .line{display:block;font-size:11px;line-height:1.45;margin-top:6px;color:var(--n800)}
-.panel .shop{display:block;font-size:11px;margin-top:8px;text-decoration:underline}
-.panel .shop b{font-weight:800}
-.panel.p-new .shop{color:var(--accent-600)}
+.panel.none{background:var(--n100);color:var(--n600)}
+.panel .badge{position:absolute;top:-10px;right:10px;font:700 14px/1 var(--display);
+  padding:4px 8px;border-radius:4px}
+.panel.p-new .badge{background:var(--new);color:#fff}
+.panel.p-used .badge{background:var(--used);color:#fff}
+.panel .amt{display:block;font:800 clamp(30px,3.4vw,38px)/1 var(--display);margin-top:4px}
+.panel .line{display:block;font-size:13px;line-height:1.45;margin-top:6px;color:var(--n800)}
+.panel .shop{display:block;font-size:14px;margin-top:8px;text-decoration:underline;font-weight:600}
+.panel .shop b{font-weight:700}
+.panel.p-new .shop{color:var(--new)}
 .panel.p-used .shop{color:var(--used)}
-.panel .kick{color:inherit;opacity:.85}
-.condbtn{background:none;border:0;padding:0;cursor:pointer;font:800 9px var(--font);
-  letter-spacing:.14em;text-transform:uppercase;color:var(--used);
-  text-decoration:underline dotted;text-underline-offset:3px;text-align:left}
+.panel .kick{color:inherit;font-weight:700}
+.panel.p-new .kick{color:var(--new)}
+.panel.p-used .kick{color:var(--used)}
+.condbtn{background:none;border:0;padding:0;cursor:pointer;font:600 13px var(--font);
+  color:var(--used);text-decoration:underline dotted;text-underline-offset:3px;text-align:left}
 a.panel,a.plain{text-decoration:none;color:inherit;display:block}
-a.panel:hover .shop,a.plain:hover .shop{text-decoration-thickness:2px}
-a.panel:hover,a.plain:hover .amt{filter:brightness(1.08)}
-a.panel:focus-visible,.condbtn:focus-visible,a.plain:focus-visible{
-  outline:2px solid var(--color-accent);outline-offset:2px}
+a.panel:hover{box-shadow:0 4px 14px #0e24181f}
+a.panel:hover .shop{text-decoration-thickness:2px}
 
-/* How much of the new price the used one is. A 6px bar says it faster than a
-   sentence, and the sentence is there underneath for anyone who needs it. */
-.ratio{display:block;position:relative;height:6px;margin-top:12px;max-width:170px;
-  background:var(--new)}
+.ratio{display:block;position:relative;height:8px;border-radius:4px;overflow:hidden;
+  margin-top:12px;max-width:180px;background:var(--new)}
 .ratio span{position:absolute;left:0;top:0;bottom:0;background:var(--used)}
-.ratiotext{display:block;font-size:11px;color:var(--n700);margin-top:5px}
+.ratiotext{display:block;font-size:13px;color:var(--n600);margin-top:5px}
 
-/* The verdict. One line, naming the cheaper option and the reason, from the
-   two numbers above it — never from anything we did not measure. */
-.verdict{font-size:13px;line-height:1.45;margin-top:12px;color:var(--n900)}
-.verdict b{font-weight:800}
-.verdict b.v-new{color:var(--color-accent)}
+.verdict{font-size:15px;line-height:1.45;margin-top:12px;color:var(--n900)}
+.verdict b{font-weight:700}
+.verdict b.v-new{color:var(--new)}
 .verdict b.v-used{color:var(--used)}
-.condnote{margin-top:12px;padding:12px 14px;background:var(--used-100);
-  border-left:3px solid var(--used);display:flex;flex-wrap:wrap;gap:6px 16px;
-  align-items:baseline;font-size:13px}
-.condnote b{font:800 12px var(--font);color:var(--used)}
+.condnote{margin-top:12px;padding:12px 14px;background:var(--used-100);border-radius:6px;
+  border-left:4px solid var(--used);display:flex;flex-wrap:wrap;gap:6px 16px;
+  align-items:baseline;font-size:14px}
+.condnote b{font:700 16px var(--display);color:var(--used)}
 @media (max-width:640px){
   .pair{grid-template-columns:minmax(0,1fr)}
   .ratio{max-width:none}
 }
 .is-new{color:var(--new)}
 .is-used{color:var(--used)}
-.chev{margin-left:auto;align-self:center;color:var(--n500);font-size:11px}
+.chev{margin-left:auto;align-self:center;color:var(--n500);font-size:12px}
 
-/* — the offer tables inside an open club — */
-.detail{border-top:1px solid var(--color-divider);background:var(--color-surface);
-  margin-bottom:18px}
+/* — the offer table inside an open club: the full leaderboard — */
+.detail{border:1px solid var(--color-divider);border-radius:8px;overflow:hidden;
+  background:#fff;margin:4px 0 20px}
 .variant + .variant{border-top:1px solid var(--color-divider)}
 .vhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
-  padding:10px 14px;background:color-mix(in srgb,#f3f2f2 4%,transparent)}
-.vspec{font:800 12px var(--font);letter-spacing:-.005em}
-.vspec.unstated{font-weight:500;color:var(--n600);font-style:italic}
+  padding:10px 14px;background:var(--green);color:#fff}
+.vhead .kick{color:#cfe0d5}
+.vspec{font:700 18px var(--display)}
+.vspec.unstated{font-weight:600;color:#cfe0d5;font-style:italic}
 .scroller{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
 th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--color-divider)}
 tbody tr:last-child td{border-bottom:0}
-th{font:800 11px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--n600);
-  border-bottom:2px solid var(--color-divider)}
+th{font:600 13px var(--font);color:var(--n600);background:var(--color-surface)}
 th.r,td.r{text-align:right}
+td.r{font-variant-numeric:tabular-nums}
 .seller{font-weight:600}
-.cond{font-size:12px;color:var(--n600)}
-.total{font-weight:800;white-space:nowrap}
-.ship{font-size:11px;color:var(--n600)}
-/* How old a price is. Two thirds of them are a day or more behind, and until
-   now the page showed one "checked" line at the top, so a week-old number
-   looked exactly as current as one pulled this morning. */
-.seen{display:block;font-size:11px;color:var(--n600);margin-top:2px}
-.seen.stale{color:#d9a441}
-.seen.old{color:#d97a41;font-weight:600}
-tr.best td{background:var(--used-100)}
-tr.best{box-shadow:inset 2px 0 0 var(--used)}
-tr.susp td{opacity:.5}
-.flag{display:inline-block;font:800 9px var(--font);letter-spacing:.06em;
-  text-transform:uppercase;color:var(--n700);border:1px solid var(--n400);
-  padding:2px 6px;margin-left:8px;white-space:nowrap}
-.go{display:inline-block;font:800 12px var(--font);text-decoration:none;
-  color:#f3f2f2;background:var(--accent-400);padding:7px 14px;white-space:nowrap}
-.go:hover{background:var(--accent-500);color:#f3f2f2}
-.foot-note{padding:11px 14px;font-size:11.5px;color:var(--n600);
-  border-top:1px solid var(--color-divider)}
+.cond{font-size:13px;color:var(--n600)}
+.total{font:700 19px var(--display);white-space:nowrap}
+.ship{font-size:13px;color:var(--n600)}
+.seen{display:block;font-size:13px;color:var(--n600);margin-top:2px}
+.seen.stale{color:#8a5a00}
+.seen.old{color:#a3361b;font-weight:600}
+/* The leader: flag yellow, the one place it is used on a row. */
+tr.best td{background:var(--flag-100)}
+tr.best{box-shadow:inset 4px 0 0 var(--flag)}
+tr.susp td{opacity:.55}
+.flag{display:inline-block;font:600 12px var(--font);color:var(--n700);
+  border:1px solid var(--n400);border-radius:4px;padding:1px 6px;margin-left:8px;white-space:nowrap}
+.go{display:inline-flex;align-items:center;min-height:38px;font:700 16px var(--display);text-decoration:none;
+  color:#fff;background:var(--green-2);padding:0 16px;border-radius:5px;white-space:nowrap}
+.go:hover{background:var(--green);color:#fff}
+.foot-note{padding:11px 14px;font-size:13px;color:var(--n600);
+  border-top:1px solid var(--color-divider);background:var(--color-surface)}
 
-.more{display:block;width:100%;margin-top:24px;padding:14px;
-  font:800 13px var(--font);letter-spacing:.06em;text-transform:uppercase;
-  background:transparent;color:var(--color-text);border:1px solid var(--color-divider);
-  cursor:pointer}
-.more:hover{background:color-mix(in srgb,#f3f2f2 7%,transparent)}
+.more{display:block;width:100%;margin-top:24px;padding:14px;min-height:48px;border-radius:8px;
+  font:700 19px var(--display);background:#fff;color:var(--green);border:2px solid var(--green);cursor:pointer}
+.more:hover{background:var(--accent-300)}
 
 .state{padding:36px 0}
-.state h2{font-size:20px}
-.state p{color:var(--n600);font-size:14px;margin-top:8px;max-width:52ch}
+.state h2{font-size:26px}
+.state p{color:var(--n600);font-size:16px;margin-top:8px;max-width:56ch}
 
-/* — footer — */
-footer{border-top:2px solid var(--color-divider);background:var(--color-bg);
-  margin-top:min(48px,6vw)}
-footer .wrap{padding-block:min(40px,5vw)}
-.footgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:28px}
-.footbrand{font:800 18px/1 var(--font);letter-spacing:-.02em}
-.footbrand + p{font-size:12.5px;margin-top:12px;max-width:34ch;color:var(--n700)}
-.legal{border-top:1px solid var(--color-divider);margin-top:28px;padding-top:18px}
-.legal p{font-size:11.5px;max-width:92ch;color:color-mix(in srgb,#f3f2f2 60%,transparent)}
+/* — footer: back to the green — */
+footer{background:var(--green);color:#cfe0d5;margin-top:min(48px,6vw)}
+footer .wrap{padding-block:min(44px,6vw)}
+footer a{color:#fff}
+footer a:hover{color:var(--flag)}
+footer .kick{color:#fff;font:700 18px var(--display)}
+.footgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:28px}
+.footbrand{font:800 28px/1 var(--display);color:#fff}
+.footbrand + p{font-size:15px;margin-top:10px;max-width:34ch;color:#cfe0d5}
+.footgrid > div > div[style]{font-size:15px!important}
+.legal{border-top:1px solid #ffffff2e;margin-top:28px;padding-top:18px}
+.legal p{font-size:14px;max-width:92ch;color:#b9d0c2}
 .legal .row{gap:18px;margin-top:14px;flex-wrap:wrap}
+.legal .kick{font:400 14px var(--font);color:#b9d0c2}
 
-#sidetoggle{display:none}
-@media (max-width:760px){
-  /* On a phone the filter column is about a screen and a half of chips before
-     a single club appears. Collapse it behind a toggle so the results are the
-     first thing on the page, which is what people came for. */
-  #sidetoggle{display:block;width:100%;margin-bottom:4px}
-  .side{order:2}
-  .feed{order:1}
-  .side .sidehead{display:none}
-  .side[data-collapsed="1"] .sideblock{display:none}
-}
+/* Filters stay shut until wanted; the tab reads out what is on. */
+#sidetoggle{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:10px 16px;background:var(--color-surface);border:1px solid var(--color-divider);border-radius:8px;
+  cursor:pointer;font:inherit;color:var(--color-text);min-height:48px}
+#sidetoggle:hover{border-color:var(--green-2)}
+#sidetoggle .tabname{font:700 20px var(--display);flex:none}
+#sidetoggle .tabsum{font-size:14px;color:var(--n600);min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+#sidetoggle .tabsum b{color:var(--green);font-weight:700}
+#sidetoggle .tabchev{margin-left:auto;flex:none;font-size:12px;color:var(--n600);
+  transition:transform .15s ease}
+.side:not([data-collapsed="1"]) #sidetoggle{border-bottom-left-radius:0;border-bottom-right-radius:0;
+  background:var(--accent-300)}
+.side:not([data-collapsed="1"]) #sidetoggle .tabchev{transform:rotate(180deg)}
+.side[data-collapsed="1"]{flex:1 1 100%}
+.side[data-collapsed="1"] .sideblock,
+.side[data-collapsed="1"] .sidehead{display:none}
 @media (max-width:620px){
   .clubprices{width:100%;gap:18px}
   .chev{display:none}
-  th,td{padding:9px 12px}
+  th,td{padding:9px 10px}
+  .mark{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
@@ -357,7 +364,7 @@ footer .wrap{padding-block:min(40px,5vw)}
 
 <header class="masthead">
   <div class="wrap">
-    <a class="mark" href="/"><span></span>BAGDROP</a>
+    <a class="mark" href="/"><span></span>Bagdrop</a>
     <form class="headsearch" id="search" role="search">
       <label for="q" style="position:absolute;left:-9999px">Search for a club</label>
       <input class="input" type="search" id="q" placeholder="Search any club…"
@@ -380,7 +387,7 @@ footer .wrap{padding-block:min(40px,5vw)}
 <section class="hero">
   <div class="hero-tint"></div>
   <div class="wrap">
-    <h1>The best price on every club. <em class="is-new">New</em> or <em>used.</em></h1>
+    <h1>The best price on every club, new or used</h1>
     <div class="herosearch">
       <form class="herobox" id="herosearch" role="search" autocomplete="off">
         <label for="hq" style="position:absolute;left:-9999px">Search for a club</label>
@@ -401,8 +408,13 @@ footer .wrap{padding-block:min(40px,5vw)}
   <div class="columns">
 
     <div class="side" id="side">
-      <button class="chip" type="button" id="sidetoggle" aria-expanded="false">Filters</button>
-      <div class="kick sidehead">Narrow it down</div>
+      <button type="button" id="sidetoggle" aria-expanded="false" aria-controls="sidebody">
+        <span class="tabname">Filters</span>
+        <span class="tabsum" id="tabsum"></span>
+        <span class="tabchev" aria-hidden="true">▼</span>
+      </button>
+      <div id="sidebody">
+      <div class="sidehead">Narrow it down</div>
 
       <div class="sideblock">
         <div class="kick">Sort</div>
@@ -447,9 +459,15 @@ footer .wrap{padding-block:min(40px,5vw)}
         </div>
       </div>
 
+      <div class="sideblock">
+        <div class="kick">Brand</div>
+        <div class="row" id="brands"></div>
+      </div>
+
       <div class="sideblock" style="border-bottom:0">
         <button class="btn btn-ghost" type="button" id="clear">Clear all filters</button>
         <div class="kick" id="currency" style="margin-top:14px"></div>
+      </div>
       </div>
     </div>
 
@@ -469,7 +487,7 @@ footer .wrap{padding-block:min(40px,5vw)}
   <div class="wrap">
     <div class="footgrid">
       <div>
-        <div class="footbrand">BAGDROP</div>
+        <div class="footbrand">Bagdrop</div>
         <p id="footblurb">New and used golf equipment prices, condition-matched and
         time-stamped.</p>
       </div>
@@ -513,6 +531,7 @@ footer .wrap{padding-block:min(40px,5vw)}
   var hands     = document.getElementById("hands");
   var handNote  = document.getElementById("handnote");
   var flexes    = document.getElementById("flexes");
+  var brands    = document.getElementById("brands");
   var headEl    = document.getElementById("heading");
   var moreBtn   = document.getElementById("more");
   var formEl    = document.getElementById("search");
@@ -530,6 +549,8 @@ footer .wrap{padding-block:min(40px,5vw)}
   var condFilter = "";
   var handFilter = "";   // "", "RH" or "LH"
   var flexFilter = "";   // "" or a flex code present in the data
+  var brandFilter = "";  // "" or a brand name present in the data
+  var FLEX_LABEL = { L: "Ladies", A: "Senior", R: "Regular", S: "Stiff", X: "X-Stiff" };
   var sortBy = "sellers";
   var open = {};   // club id -> expanded
   var gradeOpen = {}; // club id -> grade note shown
@@ -673,6 +694,7 @@ footer .wrap{padding-block:min(40px,5vw)}
       if (flexFilter && !c.variants.some(function (v) { return v.flex === flexFilter; })) {
         return false;
       }
+      if (brandFilter && brandOf(c) !== brandFilter) return false;
       if (condFilter === "used" && (c.used_from === null || c.used_from === undefined)) return false;
       if (condFilter === "new" && (c.new_from === null || c.new_from === undefined)) return false;
       if (!words.length) return true;
@@ -1122,6 +1144,7 @@ footer .wrap{padding-block:min(40px,5vw)}
     if (condFilter) u.set("cond", condFilter);
     if (handFilter) u.set("hand", handFilter);
     if (flexFilter) u.set("flex", flexFilter);
+    if (brandFilter) u.set("brand", brandFilter);
     if (sortBy !== "sellers") u.set("sort", sortBy);
     var s = u.toString();
     history.replaceState(null, "", s ? "?" + s : location.pathname);
@@ -1130,8 +1153,43 @@ footer .wrap{padding-block:min(40px,5vw)}
   // Flex wording is the seller's, normalised by the matcher to a short code.
   // Only codes that actually appear get a chip: a "Ladies" chip that matches
   // nothing is a worse answer than no chip at all.
-  var FLEX_LABEL = { L: "Ladies", A: "Senior", R: "Regular", S: "Stiff", X: "X-Stiff" };
   var FLEX_ORDER = ["L", "A", "R", "S", "X"];
+
+  // Vokey is Titleist's wedge line, not a separate company, but the feed
+  // sometimes states it alone — so "Vokey Sm11 Wedge" and "Titleist Sm10 Vokey
+  // Wedge" arrive under two different brands. Filtering by Titleist would
+  // silently drop half the Vokeys, so the chip groups them. Scotty Cameron and
+  // Odyssey are deliberately NOT merged: people shop those as brands in their
+  // own right and would not look for them under Titleist or Callaway.
+  var BRAND_PARENT = { "vokey": "Titleist" };
+
+  function brandOf(club) {
+    var b = (club.brand || "").trim();
+    return BRAND_PARENT[b.toLowerCase()] || b;
+  }
+
+  // Ordered by how much of the catalogue each brand actually is, so the chips
+  // a visitor is most likely to want are the ones they see first.
+  function buildBrandChips() {
+    var counts = {};
+    DATA.clubs.forEach(function (c) {
+      var b = brandOf(c);
+      if (b) counts[b] = (counts[b] || 0) + 1;
+    });
+    var names = Object.keys(counts).sort(function (a, b) {
+      return counts[b] - counts[a] || a.localeCompare(b);
+    });
+    if (!names.length) { brands.hidden = true; return; }
+
+    brands.innerHTML = '<button class="chip" type="button" data-brand="" ' +
+      'aria-pressed="true">All</button>' +
+      names.map(function (n) {
+        return '<button class="chip" type="button" data-brand="' + esc(n) +
+          '" aria-pressed="false">' + esc(n) +
+          '<span class="chipn">' + counts[n] + '</span></button>';
+      }).join("");
+    press(brands, "data-brand", brandFilter);
+  }
 
   function buildFlexChips() {
     var seen = {};
@@ -1170,6 +1228,7 @@ footer .wrap{padding-block:min(40px,5vw)}
     var hd = u.get("hand") || "";
     handFilter = (hd === "RH" || hd === "LH") ? hd : "";
     flexFilter = (u.get("flex") || "").toUpperCase();
+    brandFilter = u.get("brand") || "";
     var s = u.get("sort") || "sellers";
     sortBy = SORTS[s] ? s : "sellers";
     press(hands, "data-hand", handFilter);
@@ -1183,6 +1242,7 @@ footer .wrap{padding-block:min(40px,5vw)}
     shown = PAGE;
     writeURL();
     render();
+    syncSide();
   }
 
   // --- events --------------------------------------------------------------
@@ -1245,6 +1305,14 @@ footer .wrap{padding-block:min(40px,5vw)}
     refresh();
   });
 
+  brands.addEventListener("click", function (e) {
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    brandFilter = btn.getAttribute("data-brand") || "";
+    press(brands, "data-brand", brandFilter);
+    refresh();
+  });
+
   sorts.addEventListener("click", function (e) {
     var btn = e.target.closest(".chip");
     if (!btn) return;
@@ -1255,10 +1323,11 @@ footer .wrap{padding-block:min(40px,5vw)}
 
   document.getElementById("clear").addEventListener("click", function () {
     qInput.value = ""; typeFilter = ""; condFilter = ""; handFilter = "";
-    flexFilter = ""; sortBy = "sellers";
+    flexFilter = ""; brandFilter = ""; sortBy = "sellers";
     press(filters, "data-type", ""); press(conds, "data-cond", "");
     press(hands, "data-hand", ""); press(sorts, "data-sort", "sellers");
     press(flexes, "data-flex", "");
+    press(brands, "data-brand", "");
     refresh();
   });
 
@@ -1269,28 +1338,54 @@ footer .wrap{padding-block:min(40px,5vw)}
   });
 
 
-  // Collapsed by default on a phone, always open on a wider screen. Re-checked
-  // on resize so rotating the handset does not leave it in the wrong state.
+  // Shut at every width until someone opens it. Once open it stays open for
+  // the rest of the visit — a filter panel that snaps closed after each chip
+  // makes setting three filters an exercise in re-opening a drawer.
   var side = document.getElementById("side");
   var sideToggle = document.getElementById("sidetoggle");
-  var narrow = window.matchMedia("(max-width:760px)");
+  var tabSum = document.getElementById("tabsum");
+
+  var TYPE_CHIP = {
+    driver: "Drivers", iron_set: "Irons", wedge: "Wedges", putter: "Putters",
+    fairway_wood: "Fairways", hybrid: "Hybrids", golf_balls: "Balls"
+  };
+
+  // What the tab says while it is shut. With no filters it reports the size of
+  // the catalogue; with filters it names them, because the whole risk of
+  // hiding this panel is someone forgetting a filter is on.
+  function filterSummary() {
+    var on = [];
+    if (brandFilter) on.push(brandFilter);
+    if (typeFilter) on.push(TYPE_CHIP[typeFilter] || typeFilter);
+    if (condFilter) on.push(condFilter === "new" ? "New" : "Used listed");
+    if (handFilter) on.push(handFilter === "RH" ? "Right-handed" : "Left-handed");
+    if (flexFilter) on.push((FLEX_LABEL[flexFilter] || flexFilter) + " flex");
+    if (sortBy !== "sellers") {
+      on.push(sortBy === "price" ? "lowest price first" : "biggest gap first");
+    }
+    return on;
+  }
 
   function syncSide() {
-    if (!narrow.matches) {
-      side.removeAttribute("data-collapsed");
-      sideToggle.setAttribute("aria-expanded", "true");
-      return;
-    }
     var openNow = side.getAttribute("data-collapsed") !== "1";
     sideToggle.setAttribute("aria-expanded", String(openNow));
+
+    var on = filterSummary();
+    if (on.length) {
+      tabSum.innerHTML = '<b>' + on.length + " on</b> &middot; " + esc(on.join(" \u00b7 "));
+    } else if (DATA && DATA.club_count) {
+      tabSum.textContent = "all " + DATA.club_count.toLocaleString() + " clubs";
+    } else {
+      tabSum.textContent = "";
+    }
   }
 
   sideToggle.addEventListener("click", function () {
     side.setAttribute("data-collapsed", side.getAttribute("data-collapsed") === "1" ? "0" : "1");
     syncSide();
   });
-  if (narrow.addEventListener) narrow.addEventListener("change", syncSide);
-  if (narrow.matches) side.setAttribute("data-collapsed", "1");
+
+  side.setAttribute("data-collapsed", "1");
   syncSide();
 
   var timer;
@@ -1451,12 +1546,14 @@ footer .wrap{padding-block:min(40px,5vw)}
         "the seller states it. Prices checked " + when + ".";
 
       buildFlexChips();
+      buildBrandChips();
 
       document.getElementById("footblurb").textContent =
         "New and used golf equipment prices from " + d.retailer_count.toLocaleString() +
         " sellers, condition-matched and time-stamped.";
 
       render();
+      syncSide();
     })
     .catch(function () {
       syncLine.textContent = "Prices are refreshing";

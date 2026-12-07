@@ -18,11 +18,13 @@ try:
     from .avantlink import AvantLinkAdapter
     from .awin import AwinAdapter
     from .cj import CJAdapter
+    from .ebay import EbayAdapter
     from .impact import ImpactAdapter
     from .shopping import ShoppingAdapter
 
     ALL_ADAPTERS += [
         ShoppingAdapter(),      # web-wide prices, no partnership required
+        EbayAdapter(),          # used stock and EPN-tracked listing links
         AwinAdapter(),          # 2nd Swing: used stock and real tracked links
         AvantLinkAdapter(),
         ImpactAdapter(),

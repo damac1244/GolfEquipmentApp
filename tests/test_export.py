@@ -38,7 +38,7 @@ except ModuleNotFoundError:  # pragma: no cover
 
 from export_prices import (  # noqa: E402
     club_key, club_name, flag_foreign_currencies, flag_quantity_outliers,
-    group_into_clubs, median, variant_label,
+    group_into_clubs, median, plausible_floor, variant_label,
 )
 
 
@@ -367,6 +367,38 @@ def test_a_whole_number_loft_loses_its_decimal():
 def test_no_stated_spec_gives_an_empty_label():
     """Not a failure — half of all listings never say. The page says so."""
     assert variant_label(_row()) == ""
+
+
+# --------------------------------------------------------------------------
+# The 90-day low. It was taken across every fitting and every seller's
+# history, so a single iron filed under a set became the set's "low".
+# --------------------------------------------------------------------------
+
+def test_club_low_comes_from_the_variant_with_the_headline_price():
+    full_set = _variant(label="4-PW", best=515.0, vid=1)
+    full_set["lowest_90d"] = 499.0
+    single = _variant(label="7 iron", best=600.0, vid=2)
+    single["lowest_90d"] = 74.68
+    [club] = group_into_clubs([full_set, single])
+    assert club["best"] == 515.0
+    assert club["lowest_90d"] == 499.0, club["lowest_90d"]
+
+
+def test_club_is_low_follows_the_headline_variant():
+    a = _variant(label="9°", best=300.0, vid=1)
+    b = _variant(label="12°", best=350.0, vid=2)
+    b["is_low"] = True
+    [club] = group_into_clubs([a, b])
+    assert club["is_low"] is False
+
+
+def test_history_floor_matches_the_outlier_rule():
+    # Four or more offers: half the median.
+    assert plausible_floor([500, 520, 540, 560]) == 265.0
+    # Two or three: a share of the dearest.
+    assert round(plausible_floor([500, 600]), 2) == 210.0
+    # One offer: nothing to judge against.
+    assert plausible_floor([500]) == 0.0
 
 
 def _run_standalone() -> int:
