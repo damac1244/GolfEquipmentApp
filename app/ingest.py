@@ -22,7 +22,7 @@ import sqlite3
 import sys
 from datetime import datetime, timezone
 
-from . import db
+from . import config, db
 from .adapters import ADAPTERS_BY_ID, AdapterError, configured_adapters
 from .adapters.base import Adapter, RawOffer
 from .matching import ProductIndex, parse
@@ -243,9 +243,12 @@ STALE_AFTER_DAYS = int(os.getenv("GOLF_STALE_AFTER_DAYS", "7"))
 
 def prune(conn) -> dict:
     """Drop offers we have not seen recently, then products left with none."""
+    # Store-panel rows are refreshed in rotation, every couple of weeks, so
+    # they get a longer life than the daily sources.
     cur = conn.execute(
-        "DELETE FROM offers WHERE last_seen < datetime('now', ?)",
-        (f"-{STALE_AFTER_DAYS} days",),
+        "DELETE FROM offers WHERE last_seen < datetime('now', CASE WHEN source = 'stores' "
+        "THEN ? ELSE ? END)",
+        (f"-{config.STORE_STALE_AFTER_DAYS} days", f"-{STALE_AFTER_DAYS} days"),
     )
     offers = cur.rowcount or 0
 

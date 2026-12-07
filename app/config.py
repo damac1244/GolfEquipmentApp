@@ -93,6 +93,14 @@ SHOPPING_CURRENCY = os.getenv(
     COUNTRY_CURRENCY.get(SHOPPING_COUNTRY.lower(), "USD"),
 ).upper()
 
+# --- Store links (SerpApi store panel; see app/adapters/stores.py) ----------
+# 2 SerpApi searches per club. 4 a day ~= 240 a month, inside the free 250.
+STORE_LOOKUPS_PER_DAY = int(os.getenv("GOLF_STORE_LOOKUPS_PER_DAY") or "4")
+STORE_TOP_CLUBS = int(os.getenv("GOLF_STORE_TOP_CLUBS") or "50")
+# A club comes round again about every TOP_CLUBS / LOOKUPS_PER_DAY days, so its
+# store rows must outlive the normal 7-day prune or they vanish in between.
+STORE_STALE_AFTER_DAYS = int(os.getenv("GOLF_STORE_STALE_AFTER_DAYS") or "21")
+
 # Results per query. Higher = better coverage, same cost per query.
 SHOPPING_PER_QUERY = int(os.getenv("GOLF_SHOPPING_PER_QUERY", "40"))
 # Cached responses are free. Daily is plenty -- retailers reprice in campaign

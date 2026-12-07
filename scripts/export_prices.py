@@ -26,6 +26,7 @@ import sqlite3
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -298,6 +299,24 @@ def flag_foreign_currencies(offers: list[dict]) -> int:
     return flagged
 
 
+def _via_google(url: str | None) -> bool:
+    host = (urlparse(url or "").netloc or "").lower()
+    return host == "google.com" or host.endswith(".google.com")
+
+
+def prefer_direct_links(offers: list[dict]) -> list[dict]:
+    """
+    Once a seller has a row with its own link (from the store panel), its
+    Google-Shopping rows for the same item and condition are the same offer
+    seen second-hand. Keep the direct one; showing both would count the
+    seller twice and send people via Google for no reason.
+    """
+    direct = {(o["retailer"].lower(), o["condition"]) for o in offers
+              if not _via_google(o["url"])}
+    return [o for o in offers
+            if not (_via_google(o["url"]) and (o["retailer"].lower(), o["condition"]) in direct)]
+
+
 def plausible_floor(totals: list[float]) -> float:
     """The lowest total that can still be the same item, by the same rule
     flag_quantity_outliers uses. 0 when there is too little to judge."""
@@ -397,6 +416,8 @@ def build(conn: sqlite3.Connection, min_offers: int, include_used: bool) -> dict
                 "rating_count": o["rating_count"],
                 "seen": o["last_seen"],
             })
+
+        offers = prefer_direct_links(offers)
 
         if len(offers) < min_offers:
             continue

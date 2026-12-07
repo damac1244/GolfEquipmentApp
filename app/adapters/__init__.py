@@ -21,10 +21,12 @@ try:
     from .ebay import EbayAdapter
     from .impact import ImpactAdapter
     from .shopping import ShoppingAdapter
+    from .stores import StoresAdapter
 
     ALL_ADAPTERS += [
         ShoppingAdapter(),      # web-wide prices, no partnership required
         EbayAdapter(),          # used stock and EPN-tracked listing links
+        StoresAdapter(),        # sellers' own links for the top clubs
         AwinAdapter(),          # 2nd Swing: used stock and real tracked links
         AvantLinkAdapter(),
         ImpactAdapter(),
