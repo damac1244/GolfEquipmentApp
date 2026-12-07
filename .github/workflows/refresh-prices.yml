@@ -79,6 +79,8 @@ jobs:
         env:
           GOLF_SHOPPING_PROVIDER: serper
           SERPER_KEY: ${{ secrets.SERPER_KEY }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+GOLF_STORE_LOOKUPS_PER_DAY: "4"
           AWIN_FEED_LIST_URL: ${{ secrets.AWIN_FEED_LIST_URL }}
           GOLF_SHOPPING_COUNTRY: us
           # Cache is per-run here (fresh container each time), so this only
