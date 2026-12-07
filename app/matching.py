@@ -65,7 +65,6 @@ BRAND_ALIASES: dict[str, list[str]] = {
 # Club type -> patterns. Checked in this order; first hit wins, so the more
 # specific types (fairway, hybrid) come before the generic ones.
 CLUB_TYPE_PATTERNS: list[tuple[str, str]] = [
-    ("golf_balls", r"\b(golf\s+balls?|balls?)\b|\bdozen\b|\b1\s*dz\b"),
     # Single irons MUST be caught before the set pattern. Retailers sell
     # individual irons and full sets under nearly identical titles, and a
     # $170 single iron merged into a $1,400 set produces a $1,230 "saving"
@@ -92,6 +91,9 @@ CLUB_TYPE_PATTERNS: list[tuple[str, str]] = [
     ("glove", r"\bglove\b"),
     ("shoes", r"\bshoes?\b|\bfootjoy\b"),
     ("rangefinder", r"\brangefinder\b|\blaser\b|\bgps\s+watch\b"),
+    # Balls last: a club whose title happens to mention balls ("... Putter
+    # Golf Balls") is still the club. Ball listings name no club type.
+    ("golf_balls", r"\b(golf\s+balls?|balls?)\b|\bdozen\b|\b1\s*dz\b"),
 ]
 
 # Shaft families worth capturing -- a Qi35 with a Ventus Black is genuinely a
@@ -540,6 +542,10 @@ def extract_model(
         # Putter 34in" again.
         if club_type == "putter":
             text = _BARE_LENGTH_RE.sub(" ", text)
+        # A club whose careless title also says "Golf Balls" keeps the words
+        # out of its name, or it never meets the same club listed properly.
+        if club_type != "golf_balls":
+            text = re.sub(r"\bgolf\s+balls?\b", " ", text, flags=re.I)
 
     # Anything in brackets is almost always spec restatement or marketing.
     text = re.sub(r"[\(\[][^\)\]]*[\)\]]", " ", text)
