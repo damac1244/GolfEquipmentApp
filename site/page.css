@@ -1,58 +1,72 @@
-/* Shared styling for Bagdrop's content pages — about, privacy, terms, 404.
-   Same tokens as the homepage, trimmed to what prose needs. The homepage keeps
-   its own inline styles because it ships the whole app in one file. */
+/* Shared styling for The Bag Drop's content pages — about, privacy, terms,
+   404 and the generated club pages. Same "Clubhouse" tokens as the homepage,
+   trimmed to what prose needs. The homepage keeps its own inline styles
+   because it ships the whole app in one file. */
 :root{
-  --color-bg:#131211;
-  --color-surface:#1c1b1a;
-  --color-text:#f3f2f2;
-  --color-divider:color-mix(in srgb,#f3f2f2 22%,transparent);
-  --n600:#8d8988; --n700:#adaaa9;
-  --color-accent:#7aa8b4;
-  --accent-400:#3a6b7a; --accent-800:#c9dde3;
-  --used:#adc16b;
-  --font:"Archivo",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --green:#0f3d2a;
+  --green-2:#1d5b3f;
+  --flag:#f2c230;
+  --flag-100:#fdf3cf;
+  --color-bg:#ffffff;
+  --color-surface:#f3f7f4;
+  --color-text:#0e2418;
+  --color-divider:#d6e0d9;
+  --n600:#5d6f63; --n700:#4a5b50;
+  --color-accent:#1d5b3f;
+  --accent-400:#1d5b3f; --accent-800:#1d5b3f;
+  --new:#235e8c;
+  --used:#9a6512;
+  --font:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --wrap:760px;
-  --pad:min(32px,5vw);
-  color-scheme:dark;
+  --pad:max(16px,min(32px,5vw));
+  color-scheme:light;
 }
-*,*::before,*::after{box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font);
-  font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip;
   display:flex;flex-direction:column;min-height:100vh;
 }
 .wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:var(--pad);width:100%}
-h1,h2,h3{font-weight:800;line-height:1.14;letter-spacing:-.02em;margin:0}
-h1{font-size:clamp(2rem,5vw,2.9rem);letter-spacing:-.03em}
-h2{font-size:clamp(1.15rem,2.4vw,1.45rem);margin-top:38px}
-h3{font-size:1.02rem;margin-top:26px}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.08;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(2.2rem,5vw,3.2rem);font-weight:800}
+h2{font-size:clamp(1.5rem,2.8vw,1.9rem);margin-top:38px}
+h3{font-size:1.3rem;margin-top:26px}
 p,ul,ol{margin:14px 0 0}
 ul,ol{padding-left:22px}
 li{margin-top:6px}
-a{color:var(--accent-800);text-underline-offset:3px}
-a:hover{color:var(--color-text)}
-:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+a{color:var(--green-2);text-underline-offset:3px}
+a:hover{color:var(--green)}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
 strong{font-weight:700}
-.kick{font:800 9px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--n600)}
+.kick{font:600 14px/1.4 var(--font);color:var(--n600)}
 
-.masthead{border-bottom:2px solid var(--color-divider);background:var(--color-bg)}
-.masthead .wrap{display:flex;align-items:center;gap:18px;min-height:64px;flex-wrap:wrap}
-.mark{display:flex;align-items:center;gap:9px;font:800 20px/1 var(--font);
-  letter-spacing:-.02em;color:inherit;text-decoration:none}
-.mark span{width:13px;height:13px;background:var(--color-accent);flex:none}
-.masthead nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
-.masthead nav a{font:800 11px var(--font);letter-spacing:.1em;text-transform:uppercase;
-  color:var(--n700);text-decoration:none}
-.masthead nav a:hover{color:var(--color-text)}
+/* Masthead: green band with the course sign. */
+.masthead{background:var(--green);color:#fff}
+.masthead .wrap{display:flex;align-items:center;gap:12px 18px;min-height:68px;flex-wrap:wrap;padding-block:10px}
+.mark{display:inline-flex;align-items:baseline;gap:.4em;flex:none;text-decoration:none;
+  padding:9px 18px 8px;border-radius:7px;color:var(--green);
+  font:700 23px/1 "Cinzel",Georgia,"Times New Roman",serif;letter-spacing:.07em;text-transform:uppercase;
+  background:linear-gradient(180deg,#f8f1dd,#ebdfbf);
+  box-shadow:inset 0 0 0 3px #f6eed6,inset 0 0 0 5px var(--green),inset 0 0 0 7px #f6eed6,
+    0 2px 0 #0a2a1d,0 6px 14px #00000059}
+.mark:hover{color:var(--green)}
+.mark span{font-size:.58em;letter-spacing:.14em}
+.masthead nav{margin-left:auto;display:flex;gap:6px 18px;flex-wrap:wrap}
+.masthead nav a{font:600 15px var(--font);color:#fff;text-decoration:none;padding:6px 0}
+.masthead nav a:hover{color:var(--flag)}
 
 main{flex:1;padding-block:clamp(32px,6vw,64px) 56px}
-.lede{font-size:clamp(1.02rem,2vw,1.15rem);color:var(--n700);margin-top:18px;max-width:60ch}
+.lede{font-size:clamp(1.1rem,2vw,1.25rem);color:var(--n700);margin-top:18px;max-width:60ch}
 .updated{margin-top:10px}
-.note{border-left:2px solid var(--used);padding:2px 0 2px 16px;margin-top:20px;color:var(--n700);
-  font-size:.95rem}
+.note{border-left:4px solid var(--used);background:#faf1df;border-radius:6px;
+  padding:10px 14px;margin-top:20px;color:var(--n700);font-size:1rem}
 
-footer{border-top:2px solid var(--color-divider);padding-block:26px 40px}
+footer{background:var(--green);color:#cfe0d5;padding-block:26px 40px}
 footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
-footer a{font-size:.85rem}
-footer .kick{margin-right:auto}
+footer a{font-size:.95rem;color:#fff}
+footer a:hover{color:var(--flag)}
+footer .kick{margin-right:auto;color:#cfe0d5}
+@media (max-width:620px){.mark{font-size:19px;padding:8px 14px 7px}}

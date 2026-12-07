@@ -163,15 +163,15 @@ def page_title(name: str, sellers: int) -> str:
     """
     if sellers > 1:
         forms = [
-            f"{name} price — compare {sellers} sellers | Bagdrop",
-            f"{name} — {sellers} seller prices | Bagdrop",
-            f"{name} price | Bagdrop",
+            f"{name} price — compare {sellers} sellers | The Bag Drop",
+            f"{name} — {sellers} seller prices | The Bag Drop",
+            f"{name} price | The Bag Drop",
             f"{name} price",
         ]
     else:
         forms = [
-            f"{name} price — 1 seller | Bagdrop",
-            f"{name} price | Bagdrop",
+            f"{name} price — 1 seller | The Bag Drop",
+            f"{name} price | The Bag Drop",
             f"{name} price",
         ]
     for form in forms:
@@ -189,7 +189,7 @@ def meta_description(club: dict, offers: list[dict]) -> str:
     sellers = club.get("sellers") or len({o.get("retailer") for o in offers})
     currency = club.get("currency") or "USD"
     if not offers:
-        return f"{name} — no live prices right now on Bagdrop."
+        return f"{name} — no live prices right now on The Bag Drop."
     low = money(offers[0].get("total"), currency)
     seller_words = "1 seller" if sellers == 1 else f"{sellers} sellers"
     bit = f"{name}: cheapest {low} of {seller_words}, delivered."
@@ -375,11 +375,11 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#131211">
+<meta name="theme-color" content="#0f3d2a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/page.css">
 <link rel="stylesheet" href="/club.css">
 <title>{esc(page_title(name, seller_count))}</title>
@@ -394,7 +394,7 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
 <body>
 <header class="masthead">
   <div class="wrap">
-    <a class="mark" href="/"><span></span>BAGDROP</a>
+    <a class="mark" href="/" aria-label="The Bag Drop, home"><span>The</span>Bag Drop</a>
     <nav>
       <a href="/">Compare prices</a>
       <a href="/about">About</a>
@@ -495,19 +495,19 @@ def write_index(out_dir: Path, pages: list[tuple], today: str) -> None:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#131211">
+<meta name="theme-color" content="#0f3d2a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/page.css">
 <link rel="stylesheet" href="/club.css">
-<title>Every golf club we track — {len(pages)} clubs | Bagdrop</title>
-<meta name="description" content="An A-Z of every golf club Bagdrop tracks prices for, {len(pages)} in all, each with its own price comparison page.">
+<title>Every golf club we track — {len(pages)} clubs | The Bag Drop</title>
+<meta name="description" content="An A-Z of every golf club The Bag Drop tracks prices for, {len(pages)} in all, each with its own price comparison page.">
 <link rel="canonical" href="{SITE}/clubs/">
 </head>
 <body>
 <header class="masthead">
   <div class="wrap">
-    <a class="mark" href="/"><span></span>BAGDROP</a>
+    <a class="mark" href="/" aria-label="The Bag Drop, home"><span>The</span>Bag Drop</a>
     <nav>
       <a href="/">Compare prices</a>
       <a href="/about">About</a>
