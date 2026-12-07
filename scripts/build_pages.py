@@ -133,10 +133,10 @@ def seen_label(seen: str | None) -> str:
 def live_offers(club: dict) -> list[dict]:
     """Every offer we are willing to stand behind, cheapest first."""
     out = []
-    for variant in club.get("variants", []):
+    for index, variant in enumerate(club.get("variants", [])):
         for offer in variant.get("offers", []):
             if not offer.get("suspect"):
-                out.append(dict(offer, _label=variant.get("label") or ""))
+                out.append(dict(offer, _label=variant.get("label") or "", _v=index))
     out.sort(key=lambda o: o.get("total") or float("inf"))
     return out
 
@@ -239,6 +239,15 @@ def structured_data(club: dict, offers: list[dict], url: str) -> str:
             + "</script>")
 
 
+def ship_words(offer: dict, currency: str) -> str:
+    shipping = offer.get("shipping")
+    if shipping is None:
+        return "shipping not stated"
+    if shipping > 0:
+        return f"incl. {money(shipping, currency)} shipping"
+    return "free shipping"
+
+
 def offer_row(offer: dict, currency: str, is_best: bool) -> str:
     condition = offer.get("condition")
     if condition == "new":
@@ -248,21 +257,16 @@ def offer_row(offer: dict, currency: str, is_best: bool) -> str:
                 "demo": "Demo"}.get(condition, "Used")
         cond_text = f"{base} · {offer['grade']}" if offer.get("grade") else base
 
-    shipping = offer.get("shipping")
-    if shipping is None:
-        ship_text = "shipping not stated"
-    elif shipping > 0:
-        ship_text = f"incl. {money(shipping, currency)} shipping"
-    else:
-        ship_text = "free shipping"
+    ship_text = ship_words(offer, currency)
 
     # The link goes where it goes. Until a merchant feed lands these are Google
-    # Shopping result pages, and saying "2nd Swing" over a link to Google reads
-    # as a broken site.
+    # Shopping result pages, so the button says what it does and the row says
+    # where it lands, instead of a vague "Find it".
     url = offer.get("url") or ""
     via_google = "google." in url
-    label = "Find it" if via_google else "View"
-    note = " <span class=\"via\">via Google Shopping</span>" if via_google else ""
+    retailer = str(offer.get("retailer") or "the seller")
+    aria = "Go to " + retailer + (" (opens Google Shopping)" if via_google else "")
+    note = ' <span class="via">opens Google Shopping</span>' if via_google else ""
 
     rating = ""
     if offer.get("rating"):
@@ -276,10 +280,15 @@ def offer_row(offer: dict, currency: str, is_best: bool) -> str:
     row_class = ' class="best"' if is_best else ""
     spec = offer.get("_label") or ""
     spec_html = '<span class="vspec">' + esc(spec) + "</span>" if spec else ""
+    variant = str(offer.get("_v", 0))
 
     return (
-        "<tr" + row_class + ">"
-        '<td><span class="seller">' + esc(offer.get("retailer")) + "</span>" + note
+        "<tr" + row_class + ' data-v="' + variant + '"'
+        + ' data-total="' + esc(offer.get("total")) + '"'
+        + ' data-seller="' + esc(retailer) + '"'
+        + ' data-url="' + esc(url) + '"'
+        + ' data-ship="' + esc(ship_text) + '">'
+        '<td><span class="seller">' + esc(retailer) + "</span>" + note
         + '<span class="seen">' + esc(seen_label(offer.get("seen")))
         + esc(rating) + "</span></td>"
         "<td>" + esc(cond_text) + spec_html + "</td>"
@@ -287,9 +296,87 @@ def offer_row(offer: dict, currency: str, is_best: bool) -> str:
         + esc(money(offer.get("total"), currency)) + "</span>"
         '<span class="ship">' + esc(ship_text) + "</span></td>"
         '<td class="r"><a class="go" href="' + esc(url) + '" target="_blank" '
-        'rel="nofollow noopener sponsored">' + label + "</a></td>"
+        'rel="nofollow noopener sponsored" aria-label="' + esc(aria) + '">'
+        "Go to seller</a></td>"
         "</tr>"
     )
+
+
+def fitting_picker(club: dict, offers: list[dict]) -> str:
+    """
+    One chip per fitting that has a price, so a 9° stiff and a listing that
+    never stated its loft are not read as one list. Shown only when there is
+    more than one fitting to choose between. Without JavaScript the chips do
+    nothing and every row stays on screen, which is still correct.
+    """
+    counts: dict[int, int] = {}
+    for offer in offers:
+        counts[offer["_v"]] = counts.get(offer["_v"], 0) + 1
+    variants = club.get("variants") or []
+    if len(counts) < 2:
+        return ""
+    chips = ['<button class="fit" type="button" data-v="" aria-pressed="true">'
+             'All fittings <span class="fitn">' + str(len(offers)) + "</span></button>"]
+    for index, variant in enumerate(variants):
+        if index not in counts:
+            continue
+        label = variant.get("label") or "Fitting not stated"
+        attrs = (' data-v="' + str(index) + '"'
+                 + ' data-dex="' + esc(variant.get("dex") or "") + '"'
+                 + ' data-flex="' + esc(variant.get("flex") or "") + '"')
+        chips.append('<button class="fit" type="button"' + attrs
+                     + ' aria-pressed="false">' + esc(label)
+                     + ' <span class="fitn">' + str(counts[index]) + "</span></button>")
+    return ('<div class="fitting"><h2 class="fithead">Your fitting</h2>'
+            '<div class="fits" role="group" aria-label="Fitting">'
+            + "".join(chips) + "</div></div>")
+
+
+def price_check(club: dict, offers: list[dict], currency: str) -> str:
+    """
+    "Is today a good price?" from three numbers the feed already carries: the
+    lowest price recorded in 90 days, today's best, and today's priciest
+    seller. No chart: the feed keeps one 90-day low, not a daily history, and
+    drawing a history we do not have would be making it up.
+
+    A 90-day low under half of today's best is almost always a mismatched
+    listing (a single iron filed under a set, a used club under new), so the
+    box stays off rather than repeat it.
+    """
+    low = club.get("lowest_90d")
+    if not offers or low is None:
+        return ""
+    best = offers[0]["total"]
+    top = max(o["total"] for o in offers)
+    if not best or low < best * 0.5 or low > best + 0.005:
+        return ""
+    span = top - low
+    pos = 0 if span <= 0 else round((best - low) / span * 100, 1)
+    pos = max(0.0, min(100.0, pos))
+    gap = best - low
+    if club.get("is_low") or gap < 0.005:
+        verdict = "Today's best price is the lowest we've seen in 90 days."
+    else:
+        verdict = ("Today's best is " + money(gap, currency)
+                   + " above the lowest price we've seen in 90 days.")
+    return (
+        '<section class="pricecheck" aria-labelledby="pchead">'
+        '<h2 id="pchead">Is today a good price?</h2>'
+        '<div class="pcbar" role="img" aria-label="' + esc(verdict) + '">'
+        '<span class="pcfill" style="width:' + str(pos) + '%"></span>'
+        '<span class="pcmark" style="left:' + str(pos) + '%"></span></div>'
+        '<div class="pclabels"><span><b>' + esc(money(low, currency))
+        + "</b> lowest in 90 days</span><span><b>" + esc(money(best, currency))
+        + "</b> best today</span><span><b>" + esc(money(top, currency))
+        + "</b> priciest seller today</span></div>"
+        '<p class="pcnote">' + esc(verdict) + "</p></section>"
+    )
+
+
+BAG_SVG = ('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" '
+           'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+           'stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10l-1.2 14H8.2z"/>'
+           '<path d="M9.5 7V4.5h5V7"/></svg>')
 
 
 def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> str:
@@ -297,7 +384,9 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
     currency = club.get("currency") or "USD"
     url = f"{SITE}/clubs/{slug}"
     name = club.get("name") or "Golf club"
-    type_label = TYPE_LABELS.get(club.get("type"), "Club")
+    ctype = club.get("type")
+    type_label = TYPE_LABELS.get(ctype, "Club")
+    plural = TYPE_PLURAL.get(ctype, "clubs")
 
     best_new = best_of(offers, used=False)
     best_used = best_of(offers, used=True)
@@ -323,8 +412,8 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
         headline = "Only one seller lists this club, so there is no other price to compare it with yet."
     else:
         spread = club.get("spread") or 0
-        headline = (f"{money(spread, currency)} between the cheapest and dearest "
-                    f"seller." if spread >= 1
+        headline = (f"{money(spread, currency)} between the cheapest and priciest "
+                    f"seller of the same fitting." if spread >= 1
                     else "Prices are close together across sellers.")
 
     rows = "".join(
@@ -338,17 +427,41 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
             f'onerror="this.parentNode.classList.add(\'noimg\')">' + placeholder
             if club.get("image") else placeholder)
 
+    # The best box leads with one offer and a button straight to it. The
+    # script swaps it when a fitting is picked; without the script it shows
+    # the cheapest offer on the page, which is what the table's top row says.
+    lead = best_new or best_used
     price_block = ""
-    if offers:
+    if lead:
+        lead_kind = "new" if lead is best_new else "used"
+        via = ("Opens Google Shopping, where you pick this seller's listing."
+               if "google." in (lead.get("url") or "") else "")
+        used_box = (
+            '<div class="usedbox"><span class="kick">Used from</span>'
+            "<b>" + esc(money(best_used["total"], currency)) + "</b>"
+            '<span class="who">at ' + esc(best_used.get("retailer")) + "</span></div>"
+            if best_used and lead is best_new else
+            '<div class="usedbox none"><span class="kick">Used</span>'
+            '<span class="who">No used listings for this club yet. We are adding '
+            "pre-owned sellers.</span></div>"
+            if not best_used else ""
+        )
         price_block = (
-            '<div class="pair">'
-            f'<div class="panel p-new"><span class="kick">New from</span>'
-            f'<b>{esc(money(best_new["total"], currency)) if best_new else "—"}</b>'
-            f'<span class="who">{esc(best_new["retailer"]) if best_new else "none listed"}</span></div>'
-            f'<div class="panel p-used"><span class="kick">Used from</span>'
-            f'<b>{esc(money(best_used["total"], currency)) if best_used else "—"}</b>'
-            f'<span class="who">{esc(best_used["retailer"]) if best_used else "none listed"}</span></div>'
+            '<div class="buy">'
+            '<div class="bestbox p-' + lead_kind + '">'
+            '<span class="kick" id="bestkick">Best ' + lead_kind + " price</span>"
+            '<div class="bestline"><b id="besttotal">' + esc(money(lead["total"], currency))
+            + '</b><span class="ship" id="bestship">' + esc(ship_words(lead, currency)) + "</span></div>"
+            '<span class="who">at <b id="bestseller">' + esc(lead.get("retailer")) + "</b></span>"
+            '<div class="buyrow">'
+            '<a class="gobig" id="bestgo" href="' + esc(lead.get("url") or "") + '" target="_blank" '
+            'rel="nofollow noopener sponsored"><span id="bestgoname">Go to '
+            + esc(lead.get("retailer")) + "</span></a>"
+            '<button class="bagbig" type="button" id="bagbtn" hidden aria-pressed="false">'
+            + BAG_SVG + '<span id="bagword">Save to my bag</span></button>'
             "</div>"
+            + ('<p class="vianote">' + via + "</p>" if via else "")
+            + "</div>" + used_box + "</div>"
         )
 
     related = ""
@@ -356,7 +469,7 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
         links = "".join(
             f'<li><a href="/clubs/{esc(s)}">{esc(n)}</a></li>' for s, n in neighbours
         )
-        related = (f'<h2>Other {esc(TYPE_PLURAL.get(club.get("type"), "clubs"))}'
+        related = (f'<h2>Other {esc(plural)}'
                    f'</h2><ul class="related">{links}</ul>')
 
     checked = ""
@@ -375,6 +488,32 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
         f"{len(offers)} listing" + ("" if len(offers) == 1 else "s"),
         checked,
     ]))
+
+    table = ('<div class="scroller"><table><thead><tr><th scope="col">Seller</th>'
+             '<th scope="col">Condition</th><th scope="col" class="r">Total</th>'
+             '<th scope="col" class="r"><span class="sr">Link</span></th></tr></thead>'
+             '<tbody id="offers">' + rows + '</tbody></table></div>'
+             if rows else '<p class="empty">Nothing listed at the moment. This page is '
+             'rebuilt every day, so it will fill back in when a seller lists one.</p>')
+
+    sticky = ""
+    if lead:
+        sticky = (
+            '<div class="stickybuy" id="stickybuy" aria-hidden="true">'
+            '<div class="sbprice"><b id="sbtotal">' + esc(money(lead["total"], currency))
+            + '</b><span id="sbseller">' + esc(lead.get("retailer")) + "</span></div>"
+            '<a class="gobig" id="sbgo" tabindex="-1" href="' + esc(lead.get("url") or "")
+            + '" target="_blank" rel="nofollow noopener sponsored">Go to seller</a></div>'
+        )
+
+    # Facts the page script needs for My bag and "You looked at". Kept to
+    # values already on the page.
+    data_attrs = (' data-id="' + esc(club.get("id")) + '" data-slug="' + esc(slug)
+                  + '" data-name="' + esc(name) + '" data-price="'
+                  + esc(cheapest["total"] if cheapest else "") + '" data-cur="'
+                  + esc(currency) + '"')
+
+    type_link = '<a href="/?type=' + esc(ctype or "") + '">' + esc(plural.capitalize()) + "</a>"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -396,22 +535,24 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
 <meta property="og:url" content="{esc(url)}">
 <meta property="og:type" content="website">
 {structured_data(club, offers, url)}
+<script src="/club.js" defer></script>
 </head>
-<body>
+<body{data_attrs}>
 <header class="masthead">
   <div class="wrap">
     <a class="mark" href="/" aria-label="The Bag Drop, home"><span>The</span>Bag Drop</a>
-    <nav>
-      <a href="/">Compare prices</a>
-      <a href="/about">About</a>
-      <a href="/privacy">Privacy</a>
-      <a href="/terms">Terms</a>
+    <nav aria-label="Club types">
+      <a href="/?type=driver">Drivers</a>
+      <a href="/?type=iron_set">Irons</a>
+      <a href="/?type=wedge">Wedges</a>
+      <a href="/?type=putter">Putters</a>
+      <a class="baglink" href="/?bag=1">My bag<span class="bagn" id="bagcount" hidden></span></a>
     </nav>
   </div>
 </header>
 <main class="wrap club-page">
 <nav class="crumbs" aria-label="Breadcrumb">
-  <a href="/">All clubs</a> <span aria-hidden="true">/</span> <span>{esc(name)}</span>
+  <a href="/">Home</a> <span aria-hidden="true">/</span> {type_link} <span aria-hidden="true">/</span> <span>{esc(name)}</span>
 </nav>
 
 <div class="clubtop">
@@ -423,14 +564,14 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
   </div>
 </div>
 
+{fitting_picker(club, offers)}
+
 {price_block}
 
-<h2>Every price we found</h2>
-{'<div class="scroller"><table><thead><tr><th scope="col">Seller</th>'
- '<th scope="col">Condition</th><th scope="col" class="r">Total</th>'
- '<th scope="col" class="r"></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
- if rows else '<p class="empty">Nothing listed at the moment. This page is '
- 'rebuilt every day, so it will fill back in when a seller lists one.</p>'}
+{price_check(club, offers, currency)}
+
+<h2>Every price we found <span class="count" id="rowcount"></span></h2>
+{table}
 
 <p class="note">Totals include shipping where the seller states it, in
 {esc(currency)}. Prices are collected once a day from public shopping listings
@@ -441,6 +582,7 @@ by total price and nothing else.</p>
 
 <p class="backlink"><a href="/">Compare every club we track</a></p>
 </main>
+{sticky}
 <footer>
   <div class="wrap">
     <span class="kick">Prices generated {esc(generated)}</span>

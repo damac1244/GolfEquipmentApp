@@ -120,6 +120,49 @@ def club_key(v: dict) -> tuple:
     return (v["brand"], v["type"], (v["model"] or "").strip(), year)
 
 
+# How golf brands actually write their model names. str.title() turned
+# "Srixon ZXi LS" into "Srixon Zxi Ls" and "TSR3" into "Tsr3", which reads like
+# a typo in every title, search result and page heading.
+#
+# Rule: a word with a digit in it is a model code and is uppercased ("tsr3" ->
+# "TSR3", "p790" -> "P790"); short letter codes in UPPER_WORDS are uppercased;
+# everything else is title case. MODEL_WORDS holds the names whose own casing
+# is mixed and would be wrong either way.
+MODEL_WORDS = {
+    "qi": "Qi", "qi10": "Qi10", "qi35": "Qi35", "qi4d": "Qi4D",
+    "zxi": "ZXi", "zxi4": "ZXi4", "zxi5": "ZXi5", "zxi5+": "ZXi5+", "zxi7": "ZXi7",
+    "gts": "GTs", "gts2": "GTs2", "gts3": "GTs3", "gts4": "GTs4",
+    "ai": "Ai", "ti": "Ti", "stealth2": "Stealth2", "limit3d": "Limit3D",
+    "mezz.1": "Mezz.1", "link.1": "Link.1", "oz.1": "OZ.1", "oz.1i": "OZ.1i",
+    "prov1": "Pro V1", "1st": "1st", "50th": "50th", "250th": "250th",
+    "gen2": "Gen2", "lab": "LAB", "v1x": "V1x", "tp5x": "TP5x",
+}
+UPPER_WORDS = {
+    "b", "c", "d", "g", "h", "i", "k", "m", "p", "q", "t", "v", "z",
+    "amt", "avx", "awt", "bb", "cb", "cbx", "cg", "ch", "db", "dcb", "df", "dfx",
+    "ds", "dvs", "dzb", "ex", "fg", "hb", "hd", "hl", "hx", "ii", "iii", "jpx",
+    "le", "lme", "ls", "lst", "mg", "mim", "mk", "mmt", "mt", "oc", "og", "os",
+    "pcb", "pld", "pmp", "pvd", "rb", "rct", "rkt", "rs", "rtx", "rtz", "rx",
+    "rxs", "sb", "se", "sfw", "sft", "sim", "sp", "ss", "st", "std", "tcs", "tec",
+    "tp", "trk", "tsi", "tsr", "tw", "tws", "uhx", "uw", "vzn", "xl", "xs", "xv",
+    "zt", "zx",
+}
+
+
+def model_title(model: str) -> str:
+    """'zxi ls' -> 'ZXi LS', 'tsr3' -> 'TSR3', 'spider tour' -> 'Spider Tour'."""
+    out = []
+    for word in model.split():
+        low = word.lower()
+        if low in MODEL_WORDS:
+            out.append(MODEL_WORDS[low])
+        elif any(ch.isdigit() for ch in low) or low in UPPER_WORDS:
+            out.append(word.upper())
+        else:
+            out.append(word.title())
+    return " ".join(out)
+
+
 def club_name(v: dict) -> str:
     """
     "TaylorMade P790 Irons (2023)".
@@ -128,7 +171,7 @@ def club_name(v: dict) -> str:
     it four generations of P790 all rendered as the same title and the site
     looked like it was showing the same club four times.
     """
-    bits = [v["brand"] or "", (v["model"] or "").title()]
+    bits = [v["brand"] or "", model_title(v["model"] or "")]
     if v["type"] in TYPE_LABELS:
         bits.append(TYPE_LABELS[v["type"]])
     name = " ".join(b for b in bits if b).strip() or "Unknown club"

@@ -379,72 +379,264 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   tbody td:nth-child(4){grid-column:2;grid-row:2;padding-top:6px}
   tbody tr.best{background:var(--flag-100)}
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   UX upgrade, December 2026. Layered over the clubhouse look above: same
+   colours and type, new layout. Prices reach the first screen, the club
+   types are always in view, and each club is a card that leads with what a
+   shopper saves.
+   ────────────────────────────────────────────────────────────────────────── */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* — masthead: logo, the one search box, club types, my bag — */
+.mastrow{display:flex;align-items:center;flex-wrap:wrap;gap:10px min(24px,2.4vw);min-height:68px;padding-block:10px}
+.masthead .herosearch{flex:1 1 360px;max-width:560px;margin:0;order:2}
+.masthead .herobox{padding:4px;box-shadow:none;border-radius:8px}
+.masthead .herobox input{padding:9px 10px;font-size:16px}
+.masthead .herogo{min-height:42px;font-size:18px}
+.topnav{display:flex;gap:4px;order:3}
+.topnav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 8px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+.topnav a:hover,.topnav a[aria-current="true"]{background:#ffffff1f;color:#fff}
+.baglink{order:4;margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--flag);
+  text-decoration:none;font-weight:700;min-height:44px;padding:0 6px}
+.baglink:hover{color:#ffd34d}
+.bagn{background:var(--flag);color:var(--green);border-radius:11px;min-width:22px;height:22px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px}
+
+/* — hero: one line of promise and three facts, then straight to prices — */
+.hero{padding:22px 0 26px;border-top:1px solid #ffffff1f}
+.herorow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 40px}
+.herotext{flex:1 1 100%}
+.hero h1{font-size:clamp(30px,4.2vw,46px);max-width:none}
+.herosub{margin-top:8px;font-size:16px;color:#d9e6dd;max-width:62ch}
+.trust{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:14px;color:#cfe0d5}
+.trust li{display:flex;flex-direction:column;line-height:1.3}
+.trust b{color:#fff;font-weight:700}
+
+/* — shop by club — */
+.shopby{padding-top:26px}
+.shopby h2{font-size:26px;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}
+.chip.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;white-space:normal;text-align:left;
+  border-radius:10px;padding:12px;min-height:0;background:var(--color-surface);color:var(--green-2)}
+.chip.tile .tilename{font:700 18px/1.05 var(--display);color:var(--color-text)}
+.chip.tile .tilen{font:400 13px var(--font);color:var(--n700)}
+.chip.tile[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--flag)}
+.chip.tile[aria-pressed="true"] .tilename{color:#fff}
+.chip.tile[aria-pressed="true"] .tilen{color:#cfe0d5}
+
+/* — filter rail: always open on a wide screen — */
+.columns{flex-wrap:nowrap;align-items:flex-start;padding-top:24px}
+.side{flex:0 0 250px;border:1px solid var(--color-divider);border-radius:10px;padding:4px 16px 8px}
+.side #sidetoggle{display:none}
+.side .sidehead{display:block;padding-top:12px}
+.side .sideblock{display:block}
+#brands{max-height:260px}
+.feed{flex:1 1 auto}
+.feedhead{align-items:center}
+.feedhead .kick{margin-left:0}
+.sortbox{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.sortbox select{min-height:44px;border:1px solid var(--n400);border-radius:6px;padding:0 10px;font:inherit;background:#fff;color:var(--color-text)}
+.applied{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px}
+.appchip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:0;border-radius:18px;
+  background:var(--green);color:#fff;font:600 14px var(--font);cursor:pointer}
+.appchip:hover{background:var(--green-2)}
+.appclear{background:none;border:0;color:var(--green-2);text-decoration:underline;font:600 14px var(--font);cursor:pointer;min-height:36px}
+
+/* — recently viewed — */
+.recent{margin-top:18px;padding:14px 16px;border:1px solid var(--color-divider);border-radius:10px;background:var(--color-surface)}
+.recent h2{display:inline;font-size:21px;margin-right:10px}
+.recentrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.recentrow a{display:block;background:#fff;border:1px solid var(--color-divider);border-radius:8px;padding:10px 12px;
+  text-decoration:none;color:var(--color-text);font-size:14px;line-height:1.35}
+.recentrow a:hover{border-color:var(--green-2)}
+.recentrow b{display:block;font:700 17px/1.1 var(--display);margin-bottom:3px}
+.delta-down{color:var(--green-2);font-weight:700}
+.delta-up{color:#8a3b12;font-weight:700}
+
+/* — club cards — */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;padding-top:18px}
+.cards > .state{grid-column:1/-1}
+.card{position:relative;display:flex;flex-direction:column;border:1px solid var(--color-divider);border-radius:12px;
+  padding:14px;background:#fff;min-width:0}
+.card:hover{box-shadow:0 6px 20px #0e24181a}
+.cardshot{position:relative;display:flex;align-items:center;justify-content:center;height:150px;border-radius:8px;
+  background:#fff;border:1px solid var(--n200);overflow:hidden;text-decoration:none}
+.cardshot img{width:100%;height:100%;object-fit:contain;padding:8px}
+.cardshot .ph{display:none;font:600 13px var(--font);color:var(--n600)}
+.cardshot.empty{background:var(--n100)}
+.cardshot.empty img{display:none}
+.cardshot.empty .ph{display:block}
+.cardshot .flagpill{position:absolute;top:8px;left:8px}
+.bagbtn{position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:22px;border:1px solid var(--color-divider);
+  background:#fff;color:var(--green-2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bagbtn:hover{border-color:var(--green-2)}
+.bagbtn[aria-pressed="true"]{background:var(--green);color:var(--flag);border-color:var(--green)}
+.cardname{margin-top:12px;font:700 22px/1.08 var(--display)}
+.cardname a{color:inherit;text-decoration:none}
+.cardname a:hover{text-decoration:underline}
+.cardspec{font-size:13px;color:var(--n700);margin-top:4px}
+.cardnew{margin-top:10px;background:var(--new-100);border-radius:8px;padding:10px 12px}
+.cardnew .kick,.cardused .kick{font-weight:700;color:var(--new)}
+.cardused .kick{color:var(--used)}
+.cardnew .amt,.cardused .amt{display:block;font:800 32px/1.05 var(--display)}
+.cardused .amt{font-size:26px}
+.cardat{display:block;font-size:14px;line-height:1.4}
+.cardat a{font-weight:600;color:inherit}
+.cardsave{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--green-2)}
+.cardused{margin-top:8px;background:var(--used-100);border-radius:8px;padding:8px 12px;color:var(--used-ink)}
+.noused{margin-top:8px;font-size:14px;color:var(--used-ink);background:var(--used-100);border-radius:6px;padding:6px 10px}
+.card .verdict{font-size:14px;margin-top:8px}
+.bagnote{margin-top:8px;font-size:14px}
+.cardgo{margin-top:auto;padding-top:12px}
+.cardgo a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:8px;background:var(--green);
+  color:#fff;text-decoration:none;font:700 18px var(--display)}
+.cardgo a:hover{background:var(--green-2);color:#fff}
+
+@media (max-width:1100px){
+  .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .topnav{display:none}
+  .columns{flex-wrap:wrap;padding-top:14px}
+  .side{flex:1 1 100%;border:0;padding:0}
+  .side #sidetoggle{display:flex}
+  .side[data-collapsed="1"] .sideblock,.side[data-collapsed="1"] .sidehead{display:none}
+  .side:not([data-collapsed="1"]) #sidebody{border:1px solid var(--color-divider);border-top:0;
+    border-radius:0 0 8px 8px;padding:0 14px 6px}
+  .side .sidehead{display:none}
+}
+@media (max-width:700px){
+  .mastrow{gap:8px}
+  .mark{font-size:17px;padding:7px 12px 6px}
+  .masthead .herosearch{order:5;flex:1 1 100%;max-width:none}
+  .baglink{order:2}
+  .baglink span:first-of-type{display:none}
+  .masthead{position:static}
+  .hero{padding:14px 0 16px}
+  .hero h1{font-size:28px}
+  .herosub{display:none}
+  .trust{gap:4px 14px;font-size:13px}
+  .trust li{flex-direction:row;gap:5px}
+  .trust li span{display:none}
+  .trust li:first-child span{display:inline}
+  .shopby{padding-top:14px}
+  .shopby h2{font-size:20px;margin-bottom:8px}
+  .tiles{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scrollbar-width:none;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad)}
+  .chip.tile{flex:none;flex-direction:row;align-items:center;border-radius:20px;padding:0 14px;min-height:42px;gap:6px}
+  .chip.tile svg{display:none}
+  .chip.tile .tilename{font:600 15px var(--font)}
+  .sortbox{margin-left:0;width:100%}
+  .sortbox select{flex:1}
+  .feedhead h2{font-size:28px}
+  .cards{grid-template-columns:minmax(0,1fr);gap:12px}
+  .card{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:12px;padding:12px}
+  .card > *{grid-column:2}
+  .card > .bagbtn{grid-column:auto}
+  .cardshot{grid-column:1;grid-row:1 / span 3;height:96px;align-self:start}
+  .cardshot .flagpill{display:none}
+  .card .flagline{display:inline-block}
+  .bagbtn{top:auto;bottom:12px;left:12px;right:auto;width:46px;height:46px}
+  .cardname{margin-top:0;font-size:20px;padding-right:0}
+  .cardnew{background:none;padding:0;margin-top:6px}
+  .cardnew .amt{font-size:28px}
+  .cardused,.noused{font-size:13px}
+  .cardused .amt{font-size:20px;display:inline;margin-left:4px}
+  .cardgo{grid-column:1 / -1;padding-left:58px}
+}
+.flagline{display:none;margin-top:6px;justify-self:start}
+
+@media (min-width:901px){
+  .side[data-collapsed] .sideblock,.side[data-collapsed] .sidehead{display:block}
+  .side[data-collapsed]{flex:0 0 250px}
+}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head>
 <body>
 
 <header class="masthead">
-  <div class="wrap">
+  <div class="wrap mastrow">
     <a class="mark" href="/" aria-label="The Bag Drop, home"><span>The</span>Bag Drop</a>
-    <form class="headsearch" id="search" role="search">
-      <label for="q" style="position:absolute;left:-9999px">Search for a club</label>
-      <input class="input" type="search" id="q" placeholder="Search any club…"
-             autocomplete="off" enterkeyhint="search">
-      <button class="btn btn-primary" type="submit" style="flex:none">Search</button>
-    </form>
-  </div>
-</header>
-
-<div class="syncbar">
-  <div class="wrap">
-    <div style="flex:1 1 260px;min-width:0">
-      <div class="kick" id="syncline">Loading prices…</div>
-      <div class="syncdetail" id="syncdetail">&nbsp;</div>
-    </div>
-    <button class="chip" type="button" id="refresh">Refresh</button>
-  </div>
-</div>
-
-<section class="hero">
-  <div class="hero-tint"></div>
-  <div class="wrap">
-    <h1>The best price on every club, new or used</h1>
     <div class="herosearch">
       <form class="herobox" id="herosearch" role="search" autocomplete="off">
-        <label for="hq" style="position:absolute;left:-9999px">Search for a club</label>
-        <input type="search" id="hq" placeholder="Club or model, e.g. TSR3 driver"
-               autocomplete="off" enterkeyhint="search" aria-describedby="herohint"
-               aria-expanded="false" aria-controls="suggest" role="combobox">
+        <label for="hq" class="sr">Search for a club</label>
+        <input type="search" id="hq" placeholder="Search clubs: brand, model or loft"
+               autocomplete="off" enterkeyhint="search"
+               aria-expanded="false" aria-controls="suggest" role="combobox" aria-autocomplete="list">
         <button class="heroclear" type="button" id="heroclear" hidden>Clear</button>
-        <button class="herogo" type="submit">Find both prices</button>
+        <button class="herogo" type="submit">Search</button>
       </form>
       <div class="suggest" id="suggest" role="listbox" hidden></div>
     </div>
-    <div class="herohint kick" id="herohint">Totals include shipping where the seller
-    states it. Prices refreshed daily.</div>
+    <nav class="topnav" aria-label="Club types">
+      <a href="/?type=driver" data-type="driver">Drivers</a>
+      <a href="/?type=iron_set" data-type="iron_set">Irons</a>
+      <a href="/?type=wedge" data-type="wedge">Wedges</a>
+      <a href="/?type=putter" data-type="putter">Putters</a>
+    </nav>
+    <a class="baglink" id="baglink" href="/?bag=1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10l-1.2 14H8.2z"/><path d="M9.5 7V4.5h5V7"/></svg><span>My bag</span><span class="bagn" id="bagcount" hidden></span></a>
+  </div>
+  <input type="hidden" id="q">
+</header>
+
+<section class="hero">
+  <div class="wrap herorow">
+    <div class="herotext">
+      <h1>The best price on every club, new or used</h1>
+      <p class="herosub" id="herohint">We check hundreds of golf sellers every day and rank them by what you
+      actually pay, shipping included where the seller states it.</p>
+    </div>
+    <ul class="trust">
+      <li><b id="syncline">Loading prices…</b><span id="syncdetail"></span></li>
+      <li><b>Ranked by total price</b><span>shipping included where stated</span></li>
+      <li><b>No paid placement</b><span>nobody pays for a higher spot</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap shopby" aria-labelledby="shopbyhead">
+  <h2 id="shopbyhead">Shop by club</h2>
+  <div class="tiles" id="filters">
+          <button class="chip tile" type="button" data-type="" aria-pressed="true"><svg viewBox="0 0 34 34" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l12 18"/><path d="M21 23c3 0 7 1.5 7 4s-5 2.5-9 1"/></svg><span class="tilename">All clubs</span><span class="tilen" data-count=""></span></button>
+          <button class="chip tile" type="button" data-type="driver" aria-pressed="false"><svg viewBox="0 0 34 34" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l13 19"/><path d="M21 23c3 0 8 2 8 5s-6 3-10 1z"/></svg><span class="tilename">Drivers</span><span class="tilen" data-count="driver"></span></button>
+          <button class="chip tile" type="button" data-type="fairway_wood" aria-pressed="false"><svg viewBox="0 0 34 34" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l13 19"/><path d="M21 23c2 0 6 1 6 4s-4 2-7 1z"/></svg><span class="tilename">Fairway woods</span><span class="tilen" data-count="fairway_wood"></span></button>
+          <button class="chip tile" type="button" data-type="hybrid" aria-pressed="false"><svg viewBox="0 0 34 34" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l13 19"/><path d="M21 23l6 2-1 4-6-2z"/></svg><span class="tilename">Hybrids</span><span class="tilen" data-count="hybrid"></span></button>
+          <button class="chip tile" type="button" data-type="iron_set" aria-pressed="false"><svg viewBox="0 0 34 34" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l12 19"/><path d="M18 23l7 1-1 5-7-2z"/><path d="M12 4l10 15"/></svg><span class="tilename">Iron sets</span><span class="tilen" data-count="iron_set"></span></button>
+          <button class="chip tile" type="button" data-type="single_iron" aria-pressed="false"><svg viewBox="0 0 34 34" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l13 19"/><path d="M21 23l6 1-1 4-6-1z"/></svg><span class="tilename">Single irons</span><span class="tilen" data-count="single_iron"></span></button>
+          <button class="chip tile" type="button" data-type="wedge" aria-pressed="false"><svg viewBox="0 0 34 34" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l13 19"/><path d="M21 23l5-1 1 6-6-1z"/></svg><span class="tilename">Wedges</span><span class="tilen" data-count="wedge"></span></button>
+          <button class="chip tile" type="button" data-type="putter" aria-pressed="false"><svg viewBox="0 0 34 34" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l6 21"/><path d="M14 25h11v4H14z"/></svg><span class="tilename">Putters</span><span class="tilen" data-count="putter"></span></button>
+          <button class="chip tile" type="button" data-type="golf_balls" aria-pressed="false"><svg viewBox="0 0 34 34" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="17" r="9"/><circle cx="14" cy="14" r="1"/><circle cx="19" cy="15" r="1"/><circle cx="16" cy="20" r="1"/></svg><span class="tilename">Balls</span><span class="tilen" data-count="golf_balls"></span></button>
   </div>
 </section>
 
 <main class="wrap">
   <div class="columns">
 
-    <div class="side" id="side">
+    <aside class="side" id="side" aria-label="Filters">
       <button type="button" id="sidetoggle" aria-expanded="false" aria-controls="sidebody">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
         <span class="tabname">Filters</span>
         <span class="tabsum" id="tabsum"></span>
         <span class="tabchev" aria-hidden="true">▼</span>
       </button>
       <div id="sidebody">
-      <div class="sidehead">Narrow it down</div>
+      <div class="sidehead">Filters</div>
 
       <div class="sideblock">
-        <div class="kick">Sort</div>
-        <div class="row" id="sorts">
-          <button class="chip" type="button" data-sort="sellers" aria-pressed="true">Most sellers</button>
-          <button class="chip" type="button" data-sort="saving" aria-pressed="false">Biggest gap</button>
-          <button class="chip" type="button" data-sort="price" aria-pressed="false">Lowest price</button>
+        <div class="kick">Brand</div>
+        <div class="row" id="brands"></div>
+      </div>
+
+      <div class="sideblock">
+        <div class="kick">Your specs</div>
+        <div class="row" id="hands" style="margin-top:10px">
+          <button class="chip" type="button" data-hand="" aria-pressed="true">Either hand</button>
+          <button class="chip" type="button" data-hand="RH" aria-pressed="false">Right</button>
+          <button class="chip" type="button" data-hand="LH" aria-pressed="false">Left</button>
         </div>
+        <div class="row" id="flexes" style="margin-top:8px"></div>
+        <div class="kick" id="handnote" style="margin-top:10px;font-weight:400" hidden></div>
       </div>
 
       <div class="sideblock">
@@ -457,34 +649,11 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       </div>
 
       <div class="sideblock">
-        <div class="kick">Your specs</div>
-        <div class="row" id="hands" style="margin-top:10px">
-          <button class="chip" type="button" data-hand="" aria-pressed="true">All</button>
-          <button class="chip" type="button" data-hand="RH" aria-pressed="false">Right</button>
-          <button class="chip" type="button" data-hand="LH" aria-pressed="false">Left</button>
+        <div class="kick">Deals</div>
+        <div class="row" id="lows">
+          <button class="chip" type="button" data-low="" aria-pressed="true">All prices</button>
+          <button class="chip" type="button" data-low="1" aria-pressed="false">Lowest in 90 days<span class="chipn" id="lown"></span></button>
         </div>
-        <div class="row" id="flexes" style="margin-top:8px"></div>
-        <div class="kick" id="handnote" style="margin-top:10px;text-transform:none;letter-spacing:0;font-weight:400" hidden></div>
-      </div>
-
-      <div class="sideblock">
-        <div class="kick">Category</div>
-        <div class="row" id="filters">
-          <button class="chip" type="button" data-type="" aria-pressed="true">All</button>
-          <button class="chip" type="button" data-type="driver" aria-pressed="false">Drivers</button>
-          <button class="chip" type="button" data-type="iron_set" aria-pressed="false">Irons</button>
-          <button class="chip" type="button" data-type="wedge" aria-pressed="false">Wedges</button>
-          <button class="chip" type="button" data-type="putter" aria-pressed="false">Putters</button>
-          <button class="chip" type="button" data-type="fairway_wood" aria-pressed="false">Fairways</button>
-          <button class="chip" type="button" data-type="hybrid" aria-pressed="false">Hybrids</button>
-          <button class="chip" type="button" data-type="single_iron" aria-pressed="false">Single irons</button>
-          <button class="chip" type="button" data-type="golf_balls" aria-pressed="false">Balls</button>
-        </div>
-      </div>
-
-      <div class="sideblock">
-        <div class="kick">Brand</div>
-        <div class="row" id="brands"></div>
       </div>
 
       <div class="sideblock" style="border-bottom:0">
@@ -492,14 +661,28 @@ footer .kick{color:#fff;font:700 18px var(--display)}
         <div class="kick" id="currency" style="margin-top:14px"></div>
       </div>
       </div>
-    </div>
+    </aside>
 
     <div class="feed">
       <div class="feedhead">
         <h2 id="feedtitle">Today’s best prices</h2>
         <div class="kick" id="heading">&nbsp;</div>
+        <label class="sortbox" for="sortsel">Sort
+          <select id="sortsel">
+            <option value="sellers">Most sellers</option>
+            <option value="saving">Biggest saving</option>
+            <option value="price">Lowest price</option>
+            <option value="az">A to Z</option>
+          </select>
+        </label>
       </div>
-      <div id="results"></div>
+      <div class="applied" id="applied" hidden></div>
+      <section class="recent" id="recent" aria-labelledby="recenthead" hidden>
+        <h2 id="recenthead">You looked at</h2>
+        <span class="kick">Kept on this device only. No account needed.</span>
+        <div class="recentrow" id="recentrow"></div>
+      </section>
+      <div id="results" class="cards"></div>
       <button class="more" type="button" id="more" hidden></button>
     </div>
 
@@ -547,17 +730,17 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   "use strict";
 
   var results   = document.getElementById("results");
-  var qInput    = document.getElementById("q");
-  var filters   = document.getElementById("filters");
-  var sorts     = document.getElementById("sorts");
+  var qInput    = document.getElementById("q");        // hidden: the query the list is showing
+  var filters   = document.getElementById("filters");  // the shop-by-club tiles
+  var sortSel   = document.getElementById("sortsel");
   var conds     = document.getElementById("conds");
+  var lows      = document.getElementById("lows");
   var hands     = document.getElementById("hands");
   var handNote  = document.getElementById("handnote");
   var flexes    = document.getElementById("flexes");
   var brands    = document.getElementById("brands");
   var headEl    = document.getElementById("heading");
   var moreBtn   = document.getElementById("more");
-  var formEl    = document.getElementById("search");
   var hInput    = document.getElementById("hq");
   var hForm     = document.getElementById("herosearch");
   var hClear    = document.getElementById("heroclear");
@@ -566,31 +749,48 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   var syncDet   = document.getElementById("syncdetail");
   var curEl     = document.getElementById("currency");
   var titleEl   = document.getElementById("feedtitle");
+  var appliedEl = document.getElementById("applied");
+  var recentEl  = document.getElementById("recent");
+  var recentRow = document.getElementById("recentrow");
+  var bagCount  = document.getElementById("bagcount");
 
   var DATA = null;
+  var BY_ID = {};
   var typeFilter = "";
   var condFilter = "";
+  var lowFilter = "";    // "" or "1": only clubs at their 90-day low
   var handFilter = "";   // "", "RH" or "LH"
   var flexFilter = "";   // "" or a flex code present in the data
   var brandFilter = "";  // "" or a brand name present in the data
+  var bagMode = false;   // showing only the clubs saved to My bag
   var FLEX_LABEL = { L: "Ladies", A: "Senior", R: "Regular", S: "Stiff", X: "X-Stiff" };
   var sortBy = "sellers";
-  var open = {};   // club id -> expanded
-  var gradeOpen = {}; // club id -> grade note shown
 
   // Rendering every club with its photo at once is slow on a phone and buries
   // everything below the list. Show a page at a time.
-  var PAGE = 30;
+  var PAGE = 24;
   var shown = PAGE;
 
+  function byName(a, b) { return a.name.localeCompare(b.name); }
+
   // Default order is by how many sellers we compared, not by the size of the
-  // saving. The biggest gaps are also where a mismatched listing is most likely
-  // to be hiding, and the page should lead with the numbers we trust most.
+  // saving: the biggest gaps are where a mismatched listing is most likely to
+  // hide. Balls go after clubs unless someone asked for balls — this is a
+  // club site, and leading with a dozen Pro V1 listings said otherwise.
   var SORTS = {
-    sellers: function (a, b) { return b.sellers - a.sellers || b.spread - a.spread; },
+    sellers: function (a, b) {
+      if (!typeFilter) {
+        var ab = a.type === "golf_balls", bb = b.type === "golf_balls";
+        if (ab !== bb) return ab ? 1 : -1;
+      }
+      return b.sellers - a.sellers || b.spread - a.spread;
+    },
     saving:  function (a, b) { return b.spread - a.spread; },
-    price:   function (a, b) { return a.best - b.best; }
+    price:   function (a, b) { return a.best - b.best; },
+    az:      byName
   };
+  var SORT_LABEL = { sellers: "most sellers first", saving: "biggest saving first",
+                     price: "lowest price first", az: "A to Z" };
 
   var TYPE_PLURAL = {
     driver: "drivers", fairway_wood: "fairway woods", hybrid: "hybrids",
@@ -598,14 +798,18 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   };
 
   var TYPE_LABEL = {
-    driver: "Driver", fairway_wood: "Fairway", hybrid: "Hybrid",
-    iron_set: "Irons", single_iron: "Iron", wedge: "Wedge",
+    driver: "Driver", fairway_wood: "Fairway wood", hybrid: "Hybrid",
+    iron_set: "Iron set", single_iron: "Single iron", wedge: "Wedge",
     putter: "Putter", golf_balls: "Balls"
   };
 
+  var TYPE_CHIP = {
+    driver: "Drivers", iron_set: "Iron sets", single_iron: "Single irons", wedge: "Wedges", putter: "Putters",
+    fairway_wood: "Fairway woods", hybrid: "Hybrids", golf_balls: "Balls"
+  };
+
   // Currency of the data as a whole. MIXED means the feed returned more than
-  // one, so every figure has to name its own rather than trusting a single
-  // label at the top of the page.
+  // one, so every figure has to name its own.
   var SITE_CURRENCY = "USD";
   var MIXED = false;
 
@@ -615,9 +819,6 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     JPY: "yen"
   };
 
-  // Intl does the disambiguating for us: a reader in Canada looking at US
-  // prices sees "US$1,099.00", a reader in the States sees "$1,099.00". When
-  // the data holds several currencies nobody gets a bare symbol.
   var fmtCache = {};
   function formatter(cur) {
     var display = MIXED ? "code" : "narrowSymbol";
@@ -629,7 +830,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
           minimumFractionDigits: 2, maximumFractionDigits: 2
         });
       } catch (e) {
-        fmtCache[key] = null;   // unknown code, or an old browser
+        fmtCache[key] = null;
       }
     }
     return fmtCache[key];
@@ -649,20 +850,6 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       .replace(/"/g, "&quot;");
   }
 
-  function ago(iso) {
-    var then = new Date(iso);
-    if (isNaN(then)) return "";
-    var mins = Math.round((Date.now() - then.getTime()) / 60000);
-    if (mins < 2) return "just now";
-    if (mins < 60) return mins + " min ago";
-    var hrs = Math.round(mins / 60);
-    if (hrs < 24) return hrs + (hrs === 1 ? " hour ago" : " hours ago");
-    var days = Math.round(hrs / 24);
-    return days + (days === 1 ? " day ago" : " days ago");
-  }
-
-  // Whole days since a price was last confirmed. Null when the feed did not
-  // say, which is not the same as fresh.
   function daysOld(iso) {
     if (!iso) return null;
     var then = new Date(iso);
@@ -672,47 +859,109 @@ footer .kick{color:#fff;font:700 18px var(--display)}
 
   function seenLabel(iso) {
     var d = daysOld(iso);
-    if (d === null) return { text: "last checked unknown", cls: "stale" };
-    if (d <= 0) return { text: "checked today", cls: "" };
-    if (d === 1) return { text: "checked yesterday", cls: "" };
-    // Past a couple of days a price is a claim about the past, not the
-    // present, and the page should look uneasy about it.
-    return { text: "checked " + d + " days ago", cls: d >= 4 ? "old" : "stale" };
+    if (d === null) return "last checked unknown";
+    if (d <= 0) return "checked today";
+    if (d === 1) return "checked yesterday";
+    return "checked " + d + " days ago";
+  }
+
+  // "Updated Dec 6, 2:05 PM" in the reader's own time zone.
+  function updatedText(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "Updated daily";
+    try {
+      return "Updated " + d.toLocaleString(undefined, {
+        month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+      });
+    } catch (e) {
+      return "Updated " + d.toDateString();
+    }
   }
 
   function emptyState(title, body) {
     results.innerHTML = '<div class="state"><h2>' + title + '</h2><p>' + body + '</p></div>';
   }
 
-  function conditionText(o) {
-    if (o.condition === "new") return "New";
-    var base = o.condition === "open_box" ? "Open box"
-             : o.condition === "refurbished" ? "Refurbished"
-             : o.condition === "demo" ? "Demo" : "Used";
-    return o.grade ? base + " · " + o.grade : base;
-  }
-
   function currencyWords(code) { return CURRENCY_NAME[code] || code; }
 
-  function flagText(o) {
-    if (!o.suspect) return "";
-    var why = o.suspect_reason === "currency"
-      ? "Priced in " + (o.currency || "another currency")
-      : "Not comparable";
-    return '<span class="flag">' + esc(why) + '</span>';
+  // --- My bag and recently viewed -------------------------------------------
+  // Both live in this browser's storage only: no account, nothing sent
+  // anywhere. Club pages write to the same two keys.
+
+  var BAG_KEY = "tbd.bag", SEEN_KEY = "tbd.seen";
+
+  function load(key, fallback) {
+    try {
+      var v = JSON.parse(localStorage.getItem(key));
+      return v === null || v === undefined ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
+  }
+
+  var BAG = load(BAG_KEY, {});
+  if (typeof BAG !== "object" || Array.isArray(BAG)) BAG = {};
+
+  function bagSize() { return Object.keys(BAG).length; }
+
+  function updateBagCount() {
+    var n = bagSize();
+    bagCount.textContent = n;
+    bagCount.hidden = !n;
+    document.getElementById("baglink").setAttribute("aria-label",
+      "My bag, " + n + (n === 1 ? " club saved" : " clubs saved"));
+  }
+
+  function toggleBag(c) {
+    if (BAG[c.id]) {
+      delete BAG[c.id];
+    } else {
+      BAG[c.id] = { name: c.name, slug: c.slug || "", price: c.best,
+                    cur: c.currency || SITE_CURRENCY, at: Date.now() };
+    }
+    save(BAG_KEY, BAG);
+    updateBagCount();
+  }
+
+  // How today's price compares with the price the visitor saw before. Only
+  // says something when we have both numbers.
+  function deltaText(then, now, cur, since) {
+    if (then === null || then === undefined || now === null || now === undefined) return "";
+    var gap = Math.round((now - then) * 100) / 100;
+    if (Math.abs(gap) < 0.01) return '<span>Same price as ' + since + '</span>';
+    return gap < 0
+      ? '<span class="delta-down">Down ' + money(-gap, cur) + ' since ' + since + '</span>'
+      : '<span class="delta-up">Up ' + money(gap, cur) + ' since ' + since + '</span>';
+  }
+
+  function renderRecent() {
+    var seen = load(SEEN_KEY, []);
+    if (!Array.isArray(seen) || !DATA) { recentEl.hidden = true; return; }
+    var items = seen.filter(function (s) { return s && BY_ID[s.id]; }).slice(0, 4);
+    if (!items.length || bagMode) { recentEl.hidden = true; return; }
+    recentRow.innerHTML = items.map(function (s) {
+      var c = BY_ID[s.id];
+      var href = c.slug ? "/clubs/" + c.slug : "#";
+      return '<a href="' + esc(href) + '"><b>' + esc(c.name) + '</b>' +
+        money(c.best, c.currency) + ' today<br>' +
+        (deltaText(s.price, c.best, c.currency, "your last visit") || "") + '</a>';
+    }).join("");
+    recentEl.hidden = false;
   }
 
   // --- filtering, sorting, paging ------------------------------------------
 
   function currentQuery() { return qInput.value.trim(); }
 
-  // skipBrand: count what each brand chip would show given every other filter,
-  // so a chip never promises clubs the list will not show.
-  function matching(skipBrand) {
+  // skipBrand / skipType: count what each chip would show given every other
+  // filter, so a chip never promises clubs the list will not show.
+  function matching(skipBrand, skipType) {
     var q = currentQuery().toLowerCase();
     var words = q ? q.split(/\s+/) : [];
     var list = DATA.clubs.filter(function (c) {
-      if (typeFilter && c.type !== typeFilter) return false;
+      if (bagMode && !BAG[c.id]) return false;
+      if (!skipType && typeFilter && c.type !== typeFilter) return false;
       if (handFilter && !c.variants.some(function (v) { return v.dex === handFilter; })) {
         return false;
       }
@@ -722,6 +971,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       if (!skipBrand && brandFilter && brandOf(c) !== brandFilter) return false;
       if (condFilter === "used" && (c.used_from === null || c.used_from === undefined)) return false;
       if (condFilter === "new" && (c.new_from === null || c.new_from === undefined)) return false;
+      if (lowFilter && !c.is_low) return false;
       if (!words.length) return true;
       var hay = (c.name + " " + (c.brand || "") + " " + (c.model || "")).toLowerCase();
       return words.every(function (w) { return hay.indexOf(w) !== -1; });
@@ -732,75 +982,12 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   function headingText(n) {
     var noun = typeFilter ? (TYPE_PLURAL[typeFilter] || "clubs") : (n === 1 ? "club" : "clubs");
     if (typeFilter && n === 1) noun = noun.replace(/s$/, "");
-    return n + " " + noun;
+    return n.toLocaleString() + " " + noun;
   }
 
-  // --- rendering -----------------------------------------------------------
-
-  function offerRows(v) {
-    // The highlighted row is the best offer we can stand behind, which is not
-    // always the cheapest one on the table.
-    var best = null;
-    for (var b = 0; b < v.offers.length; b++) {
-      if (!v.offers[b].suspect) { best = v.offers[b]; break; }
-    }
-
-    var html = "";
-    for (var i = 0; i < v.offers.length; i++) {
-      var o = v.offers[i];
-      var cls = o.condition === "new" ? "is-new" : "is-used";
-      var ship = o.shipping === null || o.shipping === undefined
-        ? '<span class="ship">+ shipping unknown</span>'
-        : (o.shipping > 0
-            ? '<span class="ship">incl. ' + money(o.shipping, o.currency) + ' shipping</span>'
-            : '<span class="ship">free shipping</span>');
-      var rowCls = o === best ? "best" : (o.suspect ? "susp" : "");
-
-      html +=
-        '<tr' + (rowCls ? ' class="' + rowCls + '"' : '') + '>' +
-          '<td><span class="seller">' + esc(o.retailer) + '</span>' +
-            (function () {
-              var s = seenLabel(o.seen);
-              return '<span class="seen ' + s.cls + '">' + esc(s.text) + '</span>';
-            })() + '</td>' +
-          '<td><span class="cond">' + conditionText(o) + '</span>' + flagText(o) + '</td>' +
-          '<td class="r"><span class="total ' + cls + ' num">' + money(o.total, o.currency) +
-            '</span><br>' + ship + '</td>' +
-          '<td class="r"><a class="go" href="' + esc(o.url) +
-            '" target="_blank" rel="nofollow noopener sponsored">' +
-            (destination(o.url) ? "Find it" : "View") + '</a></td>' +
-        '</tr>';
-    }
-    return html;
-  }
-
-  function variantBlock(v, showHead, currency) {
-    // Half of all listings never state a loft or a flex. Worth saying plainly:
-    // the row is still a real comparison, it just covers every fitting rather
-    // than one.
-    var head = "";
-    if (showHead) {
-      var label = v.label
-        ? '<span class="vspec">' + esc(v.label) + '</span>'
-        : '<span class="vspec unstated">Spec not stated</span>';
-      head = '<div class="vhead">' + label +
-        '<span class="kick num">' + v.retailers +
-        (v.retailers === 1 ? " seller" : " sellers") + '</span></div>';
-    }
-
-    return '<div class="variant">' + head +
-      '<div class="scroller"><table>' +
-        '<thead><tr><th scope="col">Seller</th><th scope="col">Condition</th>' +
-        '<th scope="col" class="r">Total' +
-        (MIXED ? "" : " (" + esc(v.currency || currency || SITE_CURRENCY) + ")") +
-        '</th><th scope="col" class="r"></th></tr></thead>' +
-        '<tbody>' + offerRows(v) + '</tbody></table></div>' +
-      '</div>';
-  }
-
-  // A handedness filter cannot just hide rows: if a left-hander asks for left,
-  // the price on the card has to be the left-handed price. So the club is
-  // recomputed from the variants that survive, exactly the way the export
+  // A handedness or flex filter cannot just hide rows: if a left-hander asks
+  // for left, the price on the card has to be the left-handed price. So the
+  // club is recomputed from the variants that survive, the way the export
   // computes it from all of them.
   function viewOf(c) {
     if (!handFilter && !flexFilter) return c;
@@ -830,10 +1017,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
         usedFrom = o.total;
       }
     });
-    var pct = 0;
-    vs.forEach(function (v) {
-      if (v.spread > spread) { spread = v.spread; pct = v.spread_pct; }
-    });
+    vs.forEach(function (v) { if (v.spread > spread) spread = v.spread; });
 
     var out = {};
     for (var k in c) { if (Object.prototype.hasOwnProperty.call(c, k)) out[k] = c[k]; }
@@ -842,32 +1026,13 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     out.sellers = Object.keys(sellers).length;
     out.best = best === Infinity ? c.best : best;
     out.spread = spread;
-    out.spread_pct = pct;
     out.new_from = newFrom;
     out.used_from = usedFrom;
     return out;
   }
 
-  // The badge already shows the gap, so spend this line on something it
-  // cannot: where today's price sits against the 90 days we have recorded.
-  function noteFor(c) {
-    if (c.is_low) return "Cheapest it has been in 90 days";
-    if (c.lowest_90d !== null && c.lowest_90d !== undefined && c.lowest_90d < c.best) {
-      return "90-day low was " + money(c.lowest_90d, c.currency);
-    }
-    if (c.spread >= 1) {
-      return money(c.spread, c.currency) + " between the cheapest and dearest seller " +
-             "of the same fitting";
-    }
-    return "Prices close together across sellers";
-  }
-
-  // --- the new/used pair ---------------------------------------------------
-
   // The cheapest offer on one side of the new/used line that we are willing to
-  // stand behind. Suspect rows are excluded, for the same reason the export
-  // leaves them out of its figures: a price we could not compare like for like
-  // should not win a comparison.
+  // stand behind. Suspect rows are left out, as the export leaves them out.
   function bestOffer(c, side) {
     var best = null;
     c.variants.forEach(function (v) {
@@ -881,31 +1046,14 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     return best;
   }
 
-  // What we know about an offer beyond its price. Deliberately only the fields
-  // the feed actually carries: shipping, who is selling, how stale the number
-  // is, and the seller's rating where there is one. Returns policy and
-  // warranty are not in any feed we read, so the panel does not mention them.
-  function offerFacts(o) {
-    var bits = [];
-    if (o.shipping === null || o.shipping === undefined) {
-      bits.push("shipping not stated");
-    } else if (o.shipping > 0) {
-      bits.push("incl. " + money(o.shipping, o.currency) + " shipping");
-    } else {
-      bits.push("free shipping");
-    }
-    if (o.rating) {
-      bits.push(o.rating + "★" + (o.rating_count ? " (" + o.rating_count + ")" : ""));
-    }
-    bits.push(seenLabel(o.seen).text);
-    return bits.join(" · ");
+  function shipText(o) {
+    if (o.shipping === null || o.shipping === undefined) return "shipping not stated";
+    return o.shipping > 0 ? "incl. " + money(o.shipping, o.currency) + " shipping" : "free shipping";
   }
 
   // Who the link actually sends you to. Until a merchant feed lands, every
   // url is a Google Shopping results page: the seller and the price are real,
-  // the destination is not. A row showing a seller's name over a link to
-  // Google reads as broken, so the label says where you will land and keeps
-  // the seller as the fact it is.
+  // the destination is not, and the link says so.
   function destination(url) {
     var host = "";
     try { host = new URL(url, location.href).hostname.replace(/^www\./, ""); }
@@ -914,232 +1062,142 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     return null;
   }
 
-  function shopLine(o) {
+  function sellerLink(o) {
     var via = destination(o.url);
-    return via
-      ? '<span class="shop"><b>' + esc(o.retailer) + '</b> \u2014 via ' +
-        esc(via) + ' \u2197</span>'
-      : '<span class="shop">' + esc(o.retailer) + ' \u2197</span>';
+    return '<a href="' + esc(o.url) + '" target="_blank" rel="nofollow noopener sponsored"' +
+      (via ? ' title="Opens ' + esc(via) + '"' : '') + '>' + esc(o.retailer) + '</a>';
   }
 
-  function panel(side, o, win, c) {
-    var cls = side === "new" ? "p-new" : "p-used";
-    if (!o) {
-      return '<div class="panel none ' + cls + ' p-empty">' +
-        '<span class="kick">' + (side === "new" ? "New" : "Used") + '</span>' +
-        '<span class="amt" style="font-size:18px">—</span>' +
-        '<span class="line">' + (side === "new"
-          ? "No seller we reach lists this club new."
-          : "No used listing yet. 2nd Swing and the pre-owned feeds are " +
-            "still being connected.") + '</span></div>';
-    }
-    var badge = win ? '<span class="badge">Best deal</span>' : "";
-    var money_ = '<span class="amt num">' + money(o.total, o.currency) + '</span>' +
-      '<span class="line">' + esc(offerFacts(o)) + '</span>' +
-      shopLine(o);
-    var link = '" target="_blank" rel="nofollow noopener sponsored">';
-
-    // A grade is the seller's word, and the button that explains that cannot
-    // live inside the link — so the used panel is a wrapper holding both.
-    if (side === "used" && o.grade) {
-      return '<div class="panel ' + cls + (win ? " win" : "") + '">' + badge +
-        '<button class="condbtn" type="button" data-grade="' + esc(c.id) + '"' +
-          ' aria-expanded="' + (!!gradeOpen[c.id]) + '">Used · ' + esc(o.grade) +
-          ' <span aria-hidden="true">&#9432;</span></button>' +
-        '<a class="plain" href="' + esc(o.url) + link + money_ + '</a></div>';
-    }
-
-    return '<a class="panel ' + cls + (win ? " win" : "") + '" href="' + esc(o.url) +
-      link + badge +
-      '<span class="kick">' + (side === "new" ? "New" : "Used") + '</span>' +
-      money_ + '</a>';
+  function conditionWord(o) {
+    var base = o.condition === "open_box" ? "Open box"
+             : o.condition === "refurbished" ? "Refurbished"
+             : o.condition === "demo" ? "Demo" : "Used";
+    return o.grade ? base + ", graded " + o.grade + " by the seller" : base;
   }
 
-  function pairPanels(c, bestNew, bestUsed) {
-    // A panel only wins against a real opponent. With one side empty there is
-    // nothing to have won, and a "best deal" badge on the only price on screen
-    // is a boast about arithmetic nobody did.
-    var newWin = false, usedWin = false;
-    if (bestNew && bestUsed) {
-      newWin = bestNew.total <= bestUsed.total;
-      usedWin = !newWin;
-    }
-    return '<div class="pair">' +
-      panel("new", bestNew, newWin, c) +
-      panel("used", bestUsed, usedWin, c) + '</div>';
-  }
-
-  function ratioBar(bestNew, bestUsed) {
-    if (!bestNew || !bestUsed || !bestNew.total) return "";
-    var pct = Math.round(bestUsed.total / bestNew.total * 100);
-    return '<span class="ratio" role="img" aria-label="Used costs ' + pct +
-      ' percent of new"><span style="width:' + Math.min(pct, 100) + '%"></span></span>' +
-      '<span class="ratiotext">Used costs ' + pct + '% of new</span>';
-  }
-
-  // One line naming the cheaper option and why, using only the two totals on
-  // screen. Where one side is missing, it says that instead of inventing a
-  // comparison.
+  // One line naming the cheaper option, only when both sides exist.
   function verdictLine(c, bestNew, bestUsed) {
-    var label, cls, text;
-    if (bestNew && bestUsed) {
-      var gap = Math.abs(bestNew.total - bestUsed.total);
-      if (bestNew.total <= bestUsed.total) {
-        label = "Buy new"; cls = "v-new";
-        text = gap < 1
-          ? "New costs the same as the cheapest used listing, so there is no reason " +
-            "to take the wear."
-          : "New is " + money(gap, c.currency) + " cheaper delivered than the " +
-            "cheapest used listing.";
-      } else {
-        label = "Buy used"; cls = "v-used";
-        text = "Used saves " + money(gap, c.currency) + " delivered" +
-          (bestUsed.grade ? ", graded " + bestUsed.grade.toLowerCase() : "") +
-          ", from " + bestUsed.retailer + ".";
-      }
-    } else if (bestNew) {
-      label = "New only"; cls = "v-new";
-      text = "We have no used listing for this club, so there is nothing to " +
-        "compare the new price against yet.";
-    } else if (bestUsed) {
-      label = "Used only"; cls = "v-used";
-      text = "No seller we reach has this club new — it is out of current stock " +
-        "or discontinued.";
-    } else {
-      return "";
-    }
-    return '<p class="verdict"><b class="' + cls + '">' + label + ':</b> ' +
-      esc(text) + '</p>';
+    if (!bestNew || !bestUsed) return "";
+    var gap = Math.abs(bestNew.total - bestUsed.total);
+    var text = bestNew.total <= bestUsed.total
+      ? '<b class="v-new">Buy new:</b> ' + (gap < 1 ? "it costs the same as used." :
+          "it is " + esc(money(gap, c.currency)) + " less than the cheapest used.")
+      : '<b class="v-used">Buy used:</b> it saves ' + esc(money(gap, c.currency)) + ".";
+    return '<p class="verdict">' + text + '</p>';
   }
 
-  // Grades are the seller's own wording, so the note says whose word it is
-  // rather than pretending we inspected the club.
-  function gradeNote(o) {
-    return '<div class="condnote"><b>' + esc(o.grade) + '</b> ' +
-      '<span style="flex:1 1 240px">is ' + esc(o.retailer) + '&rsquo;s own grading, ' +
-      'not ours. Grades are not standard between sellers — check the listing ' +
-      'photos and the seller&rsquo;s own description of what the grade covers ' +
-      'before you buy.</span></div>';
+  // Club pages read ?hand= and ?flex= and open on that fitting, so a filter
+  // set here carries through.
+  function clubHref(c) {
+    if (!c.slug) return null;
+    var u = new URLSearchParams();
+    if (handFilter) u.set("hand", handFilter);
+    if (flexFilter) u.set("flex", flexFilter);
+    var s = u.toString();
+    return "/clubs/" + c.slug + (s ? "?" + s : "");
   }
+
+  var BAGSVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M7 7h10l-1.2 14H8.2z"/><path d="M9.5 7V4.5h5V7"/><path d="M12 11v6M9 14h6"/></svg>';
 
   function card(c) {
-    var isOpen = !!open[c.id];
-
-    var usedCount = 0;
-    for (var i = 0; i < c.variants.length; i++) {
-      for (var j = 0; j < c.variants[i].offers.length; j++) {
-        var o = c.variants[i].offers[j];
-        if (o.condition !== "new" && !o.suspect) usedCount++;
-      }
-    }
+    var bestNew = bestOffer(c, "new");
+    var bestUsed = bestOffer(c, "used");
+    var href = clubHref(c);
+    var lead = bestNew || bestUsed;
 
     var spec = [TYPE_LABEL[c.type] || "Club",
                 c.sellers + (c.sellers === 1 ? " seller" : " sellers")];
-    if (c.variant_count > 1) spec.push(c.variant_count + " options");
-    spec.push(usedCount ? usedCount + " used listing" + (usedCount === 1 ? "" : "s")
-                        : "new only");
+    if (lead) spec.push(seenLabel(lead.seen));
 
-    // The headline price is one specific offer. Say how old that one is,
-    // rather than letting the site-wide refresh time speak for it.
-    var leadSeen = null;
-    c.variants.forEach(function (v) {
-      v.offers.forEach(function (o) {
-        if (o.suspect) return;
-        if (o.total === c.best && (leadSeen === null || o.seen > leadSeen)) leadSeen = o.seen;
-      });
-    });
-    if (leadSeen) spec.push(seenLabel(leadSeen).text);
-
-    // The design leads with a price cut. Only claim one when the gap is real
-    // and measured within a single fitting — see the export for why.
-    var cut = c.spread_pct >= 10
-      ? '<span class="cut num">−' + Math.round(c.spread_pct) + '%</span>' : "";
     var low = c.is_low ? '<span class="flagpill">Lowest in 90 days</span>' : "";
 
-    var ph = '<span class="ph">' + esc((TYPE_LABEL[c.type] || "club").toLowerCase()) + '</span>';
-    var shot = c.image
-      ? '<span class="shot"><img src="' + esc(c.image) + '" alt="" loading="lazy" ' +
-        'decoding="async" referrerpolicy="no-referrer">' + ph + '</span>'
-      : '<span class="shot empty">' + ph + '</span>';
+    var ph = '<span class="ph">' + esc((TYPE_LABEL[c.type] || "club").toLowerCase()) + ' photo</span>';
+    var img = c.image
+      ? '<img src="' + esc(c.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+      : "";
+    var shotTag = href ? 'a href="' + esc(href) + '" tabindex="-1" aria-hidden="true"' : 'div';
+    var shot = '<' + shotTag + ' class="cardshot' + (c.image ? "" : " empty") + '">' +
+      img + ph + low + '</' + (href ? "a" : "div") + '>';
 
-    // Both prices, side by side, each its own link out. The delivered total is
-    // the only number either panel shows: price-plus-shipping is what you pay,
-    // and showing the pre-shipping figure next to it just invites the reader
-    // to compare the wrong pair.
-    var bestNew = bestOffer(c, "new");
-    var bestUsed = bestOffer(c, "used");
-    var prices = pairPanels(c, bestNew, bestUsed);
-    var ratio = ratioBar(bestNew, bestUsed);
-    var verdict = verdictLine(c, bestNew, bestUsed);
-    var condBox = gradeOpen[c.id] && bestUsed && bestUsed.grade
-      ? gradeNote(bestUsed) : "";
+    var name = href
+      ? '<a href="' + esc(href) + '">' + esc(c.name) + '</a>'
+      : esc(c.name);
 
-    var body = "";
-    if (isOpen) {
-      var showHeads = c.variants.length > 1;
-      for (var k = 0; k < c.variants.length; k++) {
-        body += variantBlock(c.variants[k], showHeads, c.currency);
-      }
-      body =
-        '<div class="detail">' + body +
-        '<div class="foot-note">Totals include shipping where the seller states it, in ' +
-        esc(currencyWords(c.currency || SITE_CURRENCY)) + '. ' +
-        (c.variant_count > 1
-          ? 'Each option is priced separately, because a different loft or flex is a ' +
-            'different club. ' : "") +
-        'Dimmed rows are listings we could not compare like for like, so they are left ' +
-        'out of the figures above.</div></div>';
-    }
+    // The saving is the biggest gap between sellers of one identical fitting
+    // (the export measures it that way on purpose), so it is a real choice
+    // someone can make, not a 9° stiff against a 12° ladies.
+    var save = c.sellers > 1 && c.spread >= 1
+      ? '<span class="cardsave">' + esc(money(c.spread, c.currency)) +
+        ' less than the priciest seller</span>'
+      : (c.sellers === 1 ? '<span class="cardsave" style="color:var(--n700);font-weight:600">' +
+        'Only one seller so far</span>' : "");
 
-    return '' +
-      '<article class="club">' +
-        '<div class="clubrow">' +
-          // A div acting as a button, not a <button>: the club name inside it is
-          // a link, and a link inside a real button is invalid HTML that some
-          // browsers and screen readers will not follow.
-          '<div class="clubhead" role="button" tabindex="0" data-id="' + esc(c.id) +
-            '" aria-expanded="' + isOpen + '">' +
-            shot +
-            '<span class="clubmain">' +
-              '<span class="row" style="gap:10px;flex-wrap:wrap">' +
-                (c.slug
-                  ? '<a class="clubname clublink" href="/clubs/' + esc(c.slug) +
-                    '" data-noexpand="1">' + esc(c.name) + '</a>'
-                  : '<span class="clubname">' + esc(c.name) + '</span>') +
-                cut + low +
-              '</span>' +
-              '<span class="kick" style="display:block;margin-top:6px">' +
-                esc(spec.join(" · ")) + '</span>' +
-              ratio +
-              '<span class="clubnote">' + esc(noteFor(c)) +
-                ' <span aria-hidden="true">' + (isOpen ? "▲" : "▼") + '</span></span>' +
-            '</span>' +
-          '</div>' +
-          prices +
-        '</div>' +
-        verdict + condBox + body +
-      '</article>';
+    var newBox = bestNew
+      ? '<div class="cardnew"><span class="kick">New from</span>' +
+        '<b class="amt num">' + money(bestNew.total, bestNew.currency) + '</b>' +
+        '<span class="cardat">at ' + sellerLink(bestNew) + ' · ' + esc(shipText(bestNew)) + '</span>' +
+        save + '</div>'
+      : '<p class="noused" style="background:var(--n100);color:var(--n700)">New: no seller we reach lists it new.</p>';
+
+    var usedBox = bestUsed
+      ? '<div class="cardused"><span class="kick">Used from</span>' +
+        '<b class="amt num">' + money(bestUsed.total, bestUsed.currency) + '</b>' +
+        '<span class="cardat">at ' + sellerLink(bestUsed) + ' · ' + esc(conditionWord(bestUsed)) + '</span>' +
+        (bestNew ? "" : save) + '</div>'
+      : '<p class="noused">Used: none listed yet</p>';
+
+    var inBag = !!BAG[c.id];
+    var bagNote = bagMode && inBag
+      ? '<p class="bagnote">' + deltaText(BAG[c.id].price, c.best, c.currency, "you saved it") + '</p>'
+      : "";
+
+    var goHref = href || (lead ? lead.url : "#");
+    var goText = c.sellers > 1 ? "Compare " + c.sellers + " sellers" : "See the listing";
+
+    return '<article class="card">' +
+      shot +
+      '<button class="bagbtn" type="button" data-bag="' + esc(c.id) + '" aria-pressed="' + inBag +
+        '" aria-label="' + (inBag ? "Remove " : "Save ") + esc(c.name) +
+        (inBag ? " from my bag" : " to my bag") + '">' + BAGSVG + '</button>' +
+      '<h3 class="cardname">' + name + '</h3>' +
+      '<p class="cardspec">' + esc(spec.join(" · ")) + '</p>' +
+      (c.is_low ? '<span class="flagpill flagline">Lowest in 90 days</span>' : "") +
+      newBox + usedBox + verdictLine(c, bestNew, bestUsed) + bagNote +
+      '<div class="cardgo"><a href="' + esc(goHref) + '"' +
+        (href ? "" : ' target="_blank" rel="nofollow noopener sponsored"') + '>' +
+        esc(goText) + '</a></div>' +
+    '</article>';
   }
 
   function render() {
     if (!DATA) return;
     var list = matching();
     headEl.textContent = list.length ? headingText(list.length) : "no matches";
-    titleEl.textContent = currentQuery()
-      ? "Results for “" + currentQuery() + "”"
-      : (sortBy === "saving" ? "Today’s biggest price gaps" : "Today’s best prices");
+    titleEl.textContent = bagMode ? "My bag"
+      : currentQuery() ? "Results for “" + currentQuery() + "”"
+      : typeFilter ? "Best prices on " + (TYPE_PLURAL[typeFilter] || "clubs")
+      : (sortBy === "saving" ? "Today’s biggest savings" : "Today’s best prices");
 
     updateHandNote();
     updateBrandCounts();
+    updateTypeCounts();
+    renderApplied();
+    renderRecent();
 
     if (!list.length) {
       moreBtn.hidden = true;
-      // Name what is switched on: the usual cause of an empty list is a filter
-      // or a search left over from earlier that the visitor has forgotten.
+      if (bagMode && !bagSize()) {
+        emptyState("Your bag is empty.",
+          "Tap the bag button on any club to keep it here. We remember the price you " +
+          "saw and show you if it drops. It stays on this device only.");
+        return;
+      }
       var on = filterSummary();
-      if (currentQuery()) on.unshift("search \u201c" + currentQuery() + "\u201d");
+      if (currentQuery()) on.unshift("search “" + currentQuery() + "”");
       emptyState("Nothing matched that.",
-        (on.length ? "Switched on: " + esc(on.join(" \u00b7 ")) + ". " : "") +
+        (on.length ? "Switched on: " + esc(on.join(" · ")) + ". " : "") +
         "Try a brand or a model name — &ldquo;Ping&rdquo;, &ldquo;TSR&rdquo;, " +
         "&ldquo;Pro V1&rdquo; — or clear the filters.");
       return;
@@ -1154,12 +1212,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     if (left > 0) moreBtn.textContent = "Show " + Math.min(PAGE, left) + " more · " + left + " left";
   }
 
-  // Say out loud what a handedness filter is hiding. Most sellers never
-  // state it, so the filtered list is far smaller than the real choice —
-  // and a lefty should not conclude the site has nothing for them. Counted
-  // against the other filters and the search, so the number is the clubs
-  // this filter alone is hiding; and updated even when nothing matched,
-  // which is when it matters most.
+  // Say out loud what a handedness filter is hiding: most sellers never state
+  // it, and a lefty should not conclude the site has nothing for them.
   function updateHandNote() {
     if (!handFilter || !DATA) { handNote.hidden = true; return; }
     var hand = handFilter;
@@ -1176,33 +1230,29 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     handNote.hidden = !silent;
   }
 
-  // Search, filter and sort live in the address bar, so a result can be shared
-  // as a link and the back button does what people expect.
+  // Search, filters and sort live in the address bar, so a result can be
+  // shared as a link and the back button does what people expect.
   function writeURL() {
     var u = new URLSearchParams();
     var q = currentQuery();
     if (q) u.set("q", q);
     if (typeFilter) u.set("type", typeFilter);
     if (condFilter) u.set("cond", condFilter);
+    if (lowFilter) u.set("low", "1");
     if (handFilter) u.set("hand", handFilter);
     if (flexFilter) u.set("flex", flexFilter);
     if (brandFilter) u.set("brand", brandFilter);
+    if (bagMode) u.set("bag", "1");
     if (sortBy !== "sellers") u.set("sort", sortBy);
     var s = u.toString();
     history.replaceState(null, "", s ? "?" + s : location.pathname);
   }
 
-  // Flex wording is the seller's, normalised by the matcher to a short code.
-  // Only codes that actually appear get a chip: a "Ladies" chip that matches
-  // nothing is a worse answer than no chip at all.
   var FLEX_ORDER = ["L", "A", "R", "S", "X"];
 
-  // Vokey is Titleist's wedge line, not a separate company, but the feed
-  // sometimes states it alone — so "Vokey Sm11 Wedge" and "Titleist Sm10 Vokey
-  // Wedge" arrive under two different brands. Filtering by Titleist would
-  // silently drop half the Vokeys, so the chip groups them. Scotty Cameron and
-  // Odyssey are deliberately NOT merged: people shop those as brands in their
-  // own right and would not look for them under Titleist or Callaway.
+  // Vokey is Titleist's wedge line; the feed sometimes states it alone, so the
+  // brand filter groups them. Scotty Cameron and Odyssey are deliberately NOT
+  // merged: people shop those as brands in their own right.
   var BRAND_PARENT = { "vokey": "Titleist" };
 
   function brandOf(club) {
@@ -1210,8 +1260,6 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     return BRAND_PARENT[b.toLowerCase()] || b;
   }
 
-  // Ordered by how much of the catalogue each brand actually is, so the chips
-  // a visitor is most likely to want are the ones they see first.
   function buildBrandChips() {
     var counts = {};
     DATA.clubs.forEach(function (c) {
@@ -1223,16 +1271,13 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     });
     if (!names.length) { brands.hidden = true; return; }
 
-    // A brand from the address bar has to name a chip, or the page shows
-    // nothing with no chip lit to say why. Match it the way brandOf() does
-    // ("ping" -> "PING", "Vokey" -> "Titleist") and drop it if it is unknown.
     if (brandFilter && !counts[brandFilter]) {
       var want = (BRAND_PARENT[brandFilter.toLowerCase()] || brandFilter).toLowerCase();
       brandFilter = names.filter(function (n) { return n.toLowerCase() === want; })[0] || "";
     }
 
     brands.innerHTML = '<button class="chip" type="button" data-brand="" ' +
-      'aria-pressed="true">All</button>' +
+      'aria-pressed="true">All brands</button>' +
       names.map(function (n) {
         return '<button class="chip" type="button" data-brand="' + esc(n) +
           '" aria-pressed="false">' + esc(n) +
@@ -1241,8 +1286,6 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     press(brands, "data-brand", brandFilter);
   }
 
-  // Brand chip numbers follow the other filters, so "Titleist 116" becomes
-  // "Titleist 21" once Drivers is on. A brand with none left is dimmed.
   function updateBrandCounts() {
     var counts = {};
     matching(true).forEach(function (c) {
@@ -1257,6 +1300,23 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       if (el) el.textContent = n;
       b.classList.toggle("chip-none", n === 0);
     });
+  }
+
+  // Tile numbers follow every other filter, like the brand chips.
+  function updateTypeCounts() {
+    var counts = { "": 0 }, low = 0;
+    matching(false, true).forEach(function (c) {
+      counts[c.type] = (counts[c.type] || 0) + 1;
+      counts[""]++;
+    });
+    DATA.clubs.forEach(function (c) { if (c.is_low) low++; });
+    Array.prototype.forEach.call(filters.querySelectorAll(".tilen"), function (el) {
+      var n = counts[el.getAttribute("data-count")] || 0;
+      el.textContent = n.toLocaleString() + (n === 1 ? " club" : " clubs");
+      el.parentNode.classList.toggle("chip-none", n === 0);
+    });
+    var lowN = document.getElementById("lown");
+    if (lowN) lowN.textContent = low;
   }
 
   function buildFlexChips() {
@@ -1287,6 +1347,21 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     });
   }
 
+  function pressAll() {
+    press(hands, "data-hand", handFilter);
+    press(filters, "data-type", typeFilter);
+    press(conds, "data-cond", condFilter);
+    press(lows, "data-low", lowFilter);
+    press(flexes, "data-flex", flexFilter);
+    press(brands, "data-brand", brandFilter);
+    sortSel.value = sortBy;
+    Array.prototype.forEach.call(document.querySelectorAll(".topnav a"), function (a) {
+      a.setAttribute("aria-current", a.getAttribute("data-type") === typeFilter ? "true" : "false");
+    });
+    var bl = document.getElementById("baglink");
+    if (bagMode) bl.setAttribute("aria-current", "page"); else bl.removeAttribute("aria-current");
+  }
+
   function readURL() {
     var u = new URLSearchParams(location.search);
     qInput.value = u.get("q") || "";
@@ -1296,30 +1371,85 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     typeFilter = TYPE_PLURAL[t] ? t : "";
     var c = u.get("cond") || "";
     condFilter = (c === "new" || c === "used") ? c : "";
+    lowFilter = u.get("low") === "1" ? "1" : "";
     var hd = u.get("hand") || "";
     handFilter = (hd === "RH" || hd === "LH") ? hd : "";
     flexFilter = (u.get("flex") || "").toUpperCase();
     brandFilter = u.get("brand") || "";
+    bagMode = u.get("bag") === "1";
     var s = u.get("sort") || "sellers";
     sortBy = SORTS[s] ? s : "sellers";
-    press(hands, "data-hand", handFilter);
-    press(filters, "data-type", typeFilter);
-    press(conds, "data-cond", condFilter);
-    press(sorts, "data-sort", sortBy);
+    pressAll();
   }
 
   // Any change to what is being looked at starts again from the top page.
   function refresh() {
     shown = PAGE;
     writeURL();
+    pressAll();
     render();
     syncSide();
   }
 
+  // --- applied filters, as chips you can remove one by one ------------------
+
+  var CLEARERS = {
+    q: function () { qInput.value = ""; hInput.value = ""; hClear.hidden = true; },
+    bag: function () { bagMode = false; },
+    type: function () { typeFilter = ""; },
+    brand: function () { brandFilter = ""; },
+    hand: function () { handFilter = ""; },
+    flex: function () { flexFilter = ""; },
+    cond: function () { condFilter = ""; },
+    low: function () { lowFilter = ""; }
+  };
+
+  function appliedList() {
+    var on = [];
+    if (bagMode) on.push(["bag", "My bag"]);
+    if (currentQuery()) on.push(["q", "“" + currentQuery() + "”"]);
+    if (typeFilter) on.push(["type", TYPE_CHIP[typeFilter] || typeFilter]);
+    if (brandFilter) on.push(["brand", brandFilter]);
+    if (handFilter) on.push(["hand", handFilter === "RH" ? "Right-handed" : "Left-handed"]);
+    if (flexFilter) on.push(["flex", (FLEX_LABEL[flexFilter] || flexFilter) + " flex"]);
+    if (condFilter) on.push(["cond", condFilter === "new" ? "New" : "Used listed"]);
+    if (lowFilter) on.push(["low", "Lowest in 90 days"]);
+    return on;
+  }
+
+  function filterSummary() {
+    return appliedList().filter(function (p) { return p[0] !== "q"; })
+      .map(function (p) { return p[1]; });
+  }
+
+  function renderApplied() {
+    var on = appliedList();
+    appliedEl.hidden = !on.length;
+    if (!on.length) { appliedEl.innerHTML = ""; return; }
+    appliedEl.innerHTML = on.map(function (p) {
+      return '<button class="appchip" type="button" data-clear="' + p[0] + '" aria-label="Remove ' +
+        esc(p[1]) + '">' + esc(p[1]) + ' <span aria-hidden="true">✕</span></button>';
+    }).join("") + (on.length > 1
+      ? '<button class="appclear" type="button" data-clear="all">Clear all</button>' : "");
+  }
+
+  function clearAll() {
+    Object.keys(CLEARERS).forEach(function (k) { CLEARERS[k](); });
+    sortBy = "sellers";
+  }
+
+  appliedEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-clear]");
+    if (!b) return;
+    var k = b.getAttribute("data-clear");
+    if (k === "all") clearAll(); else if (CLEARERS[k]) CLEARERS[k]();
+    refresh();
+  });
+
   // --- events --------------------------------------------------------------
 
-  // A dead image URL should degrade to the hatched tile, not a broken icon.
-  // `error` does not bubble, hence the capture phase.
+  // A dead image URL degrades to the plain tile, not a broken icon. `error`
+  // does not bubble, hence the capture phase.
   results.addEventListener("error", function (e) {
     var img = e.target;
     if (img && img.tagName === "IMG") {
@@ -1329,142 +1459,78 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   }, true);
 
   results.addEventListener("click", function (e) {
-    if (e.target.closest("[data-noexpand]")) return;
-    var g = e.target.closest(".condbtn");
-    if (g) {
-      var gid = g.getAttribute("data-grade");
-      gradeOpen[gid] = !gradeOpen[gid];
-      render();
-      var g2 = results.querySelector('.condbtn[data-grade="' + gid.replace(/"/g, '\\"') + '"]');
-      if (g2) g2.focus({ preventScroll: true });
-      return;
-    }
-    var btn = e.target.closest(".clubhead");
-    if (!btn) return;
-    var id = btn.getAttribute("data-id");
-    open[id] = !open[id];
-    render();
-    // render() rebuilds the list, so the button that was pressed is gone.
-    // Put focus back on its replacement, or a keyboard user is thrown back
-    // to the top of the page.
-    var again = results.querySelector('.clubhead[data-id="' + id.replace(/"/g, '\\"') + '"]');
-    if (again) again.focus({ preventScroll: true });
+    var b = e.target.closest(".bagbtn");
+    if (!b) return;
+    var c = BY_ID[b.getAttribute("data-bag")];
+    if (!c) return;
+    toggleBag(viewOf(c) || c);
+    if (bagMode) { render(); return; }
+    var on = !!BAG[c.id];
+    b.setAttribute("aria-pressed", String(on));
+    b.setAttribute("aria-label", (on ? "Remove " : "Save ") + c.name + (on ? " from my bag" : " to my bag"));
   });
 
-  // Enter and Space open a row from the keyboard, as they would on a button.
-  results.addEventListener("keydown", function (e) {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    if (!e.target.classList || !e.target.classList.contains("clubhead")) return;
+  function chipGroup(group, attr, set) {
+    group.addEventListener("click", function (e) {
+      var btn = e.target.closest(".chip");
+      if (!btn) return;
+      set(btn.getAttribute(attr) || "");
+      refresh();
+    });
+  }
+  chipGroup(filters, "data-type", function (v) { typeFilter = v; bagMode = false; });
+  chipGroup(conds, "data-cond", function (v) { condFilter = v; });
+  chipGroup(lows, "data-low", function (v) { lowFilter = v; });
+  chipGroup(hands, "data-hand", function (v) { handFilter = v; });
+  chipGroup(flexes, "data-flex", function (v) { flexFilter = v; });
+  chipGroup(brands, "data-brand", function (v) { brandFilter = v; });
+
+  sortSel.addEventListener("change", function () {
+    sortBy = SORTS[sortSel.value] ? sortSel.value : "sellers";
+    refresh();
+  });
+
+  // The header links work as plain links without the script; with it they
+  // just switch the filter in place.
+  document.querySelector(".topnav").addEventListener("click", function (e) {
+    var a = e.target.closest("a[data-type]");
+    if (!a || !DATA) return;
     e.preventDefault();
-    e.target.click();
+    bagMode = false;
+    typeFilter = a.getAttribute("data-type");
+    refresh();
+    document.querySelector(".feedhead").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
-  filters.addEventListener("click", function (e) {
-    var btn = e.target.closest(".chip");
-    if (!btn) return;
-    typeFilter = btn.getAttribute("data-type") || "";
-    press(filters, "data-type", typeFilter);
+  document.getElementById("baglink").addEventListener("click", function (e) {
+    if (!DATA) return;
+    e.preventDefault();
+    var entering = !bagMode;
+    clearAll();
+    bagMode = entering;
     refresh();
-  });
-
-  conds.addEventListener("click", function (e) {
-    var btn = e.target.closest(".chip");
-    if (!btn) return;
-    condFilter = btn.getAttribute("data-cond") || "";
-    press(conds, "data-cond", condFilter);
-    refresh();
-  });
-
-  hands.addEventListener("click", function (e) {
-    var btn = e.target.closest(".chip");
-    if (!btn) return;
-    handFilter = btn.getAttribute("data-hand") || "";
-    press(hands, "data-hand", handFilter);
-    refresh();
-  });
-
-  flexes.addEventListener("click", function (e) {
-    var btn = e.target.closest(".chip");
-    if (!btn) return;
-    flexFilter = btn.getAttribute("data-flex") || "";
-    press(flexes, "data-flex", flexFilter);
-    refresh();
-  });
-
-  brands.addEventListener("click", function (e) {
-    var btn = e.target.closest(".chip");
-    if (!btn) return;
-    brandFilter = btn.getAttribute("data-brand") || "";
-    press(brands, "data-brand", brandFilter);
-    refresh();
-  });
-
-  sorts.addEventListener("click", function (e) {
-    var btn = e.target.closest(".chip");
-    if (!btn) return;
-    sortBy = btn.getAttribute("data-sort") || "sellers";
-    press(sorts, "data-sort", sortBy);
-    refresh();
+    document.querySelector(".feedhead").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   document.getElementById("clear").addEventListener("click", function () {
-    qInput.value = ""; hInput.value = ""; hClear.hidden = true;
-    typeFilter = ""; condFilter = ""; handFilter = "";
-    flexFilter = ""; brandFilter = ""; sortBy = "sellers";
-    press(filters, "data-type", ""); press(conds, "data-cond", "");
-    press(hands, "data-hand", ""); press(sorts, "data-sort", "sellers");
-    press(flexes, "data-flex", "");
-    press(brands, "data-brand", "");
+    clearAll();
     refresh();
   });
 
   moreBtn.addEventListener("click", function () { shown += PAGE; render(); });
 
-  document.getElementById("refresh").addEventListener("click", function () {
-    location.reload();
-  });
-
-
-  // Shut at every width until someone opens it. Once open it stays open for
-  // the rest of the visit — a filter panel that snaps closed after each chip
-  // makes setting three filters an exercise in re-opening a drawer.
+  // On a wide screen the filter rail is always open. On a phone it is a
+  // drawer behind a button that says how many filters are on; once opened it
+  // stays open for the visit.
   var side = document.getElementById("side");
   var sideToggle = document.getElementById("sidetoggle");
   var tabSum = document.getElementById("tabsum");
 
-  var TYPE_CHIP = {
-    driver: "Drivers", iron_set: "Irons", single_iron: "Single irons", wedge: "Wedges", putter: "Putters",
-    fairway_wood: "Fairways", hybrid: "Hybrids", golf_balls: "Balls"
-  };
-
-  // What the tab says while it is shut. With no filters it reports the size of
-  // the catalogue; with filters it names them, because the whole risk of
-  // hiding this panel is someone forgetting a filter is on.
-  function filterSummary() {
-    var on = [];
-    if (brandFilter) on.push(brandFilter);
-    if (typeFilter) on.push(TYPE_CHIP[typeFilter] || typeFilter);
-    if (condFilter) on.push(condFilter === "new" ? "New" : "Used listed");
-    if (handFilter) on.push(handFilter === "RH" ? "Right-handed" : "Left-handed");
-    if (flexFilter) on.push((FLEX_LABEL[flexFilter] || flexFilter) + " flex");
-    if (sortBy !== "sellers") {
-      on.push(sortBy === "price" ? "lowest price first" : "biggest gap first");
-    }
-    return on;
-  }
-
   function syncSide() {
     var openNow = side.getAttribute("data-collapsed") !== "1";
     sideToggle.setAttribute("aria-expanded", String(openNow));
-
-    var on = filterSummary();
-    if (on.length) {
-      tabSum.innerHTML = '<b>' + on.length + " on</b> &middot; " + esc(on.join(" \u00b7 "));
-    } else if (DATA && DATA.club_count) {
-      tabSum.textContent = "all " + DATA.club_count.toLocaleString() + " clubs";
-    } else {
-      tabSum.textContent = "";
-    }
+    var on = filterSummary().filter(function (t) { return t !== "My bag"; });
+    tabSum.innerHTML = on.length ? '<b>' + on.length + " on</b> &middot; " + esc(on.join(" · ")) : "";
   }
 
   sideToggle.addEventListener("click", function () {
@@ -1475,26 +1541,17 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   side.setAttribute("data-collapsed", "1");
   syncSide();
 
-  var timer;
-  qInput.addEventListener("input", function () {
-    // Keep the hero box showing the query the results are for.
-    hInput.value = qInput.value;
-    hClear.hidden = !qInput.value.trim();
-    clearTimeout(timer);
-    timer = setTimeout(refresh, 140);
-  });
-
-  // --- hero search and typeahead -------------------------------------------
+  // --- the search box and its typeahead -------------------------------------
 
   // Suggestions come from the clubs we carry, so the dropdown doubles as an
-  // honest answer: nothing listed means we do not track that club, which is
-  // worth knowing before you scroll a page of near-misses.
+  // honest answer: nothing listed means we do not track that club.
   var suggIdx = -1, suggList = [];
 
   function closeSuggest() {
     suggEl.hidden = true;
     suggEl.innerHTML = "";
     hInput.setAttribute("aria-expanded", "false");
+    hInput.removeAttribute("aria-activedescendant");
     suggIdx = -1;
     suggList = [];
   }
@@ -1513,14 +1570,12 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     if (!suggList.length) return closeSuggest();
 
     suggEl.innerHTML = suggList.map(function (c, i) {
-      var from = c.used_from !== null && c.used_from !== undefined
-        ? '<span class="sp" style="color:var(--used)">used from ' +
-          money(c.used_from, c.currency) + '</span>'
-        : (c.new_from !== null && c.new_from !== undefined
-            ? '<span class="sp" style="color:var(--color-accent)">new from ' +
-              money(c.new_from, c.currency) + '</span>'
+      var from = c.new_from !== null && c.new_from !== undefined
+        ? '<span class="sp" style="color:var(--new)">new from ' + money(c.new_from, c.currency) + '</span>'
+        : (c.used_from !== null && c.used_from !== undefined
+            ? '<span class="sp" style="color:var(--used)">used from ' + money(c.used_from, c.currency) + '</span>'
             : "");
-      return '<button class="sugg" type="button" role="option" aria-selected="false" ' +
+      return '<button class="sugg" type="button" role="option" id="sugg' + i + '" aria-selected="false" ' +
         'data-i="' + i + '"><b>' + esc(c.name) + '</b>' +
         '<span class="sk">' + esc(TYPE_LABEL[c.type] || "Club") + ' · ' +
         c.sellers + (c.sellers === 1 ? " seller" : " sellers") + '</span>' +
@@ -1535,23 +1590,42 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     Array.prototype.forEach.call(suggEl.querySelectorAll(".sugg"), function (b, i) {
       b.setAttribute("aria-selected", i === suggIdx ? "true" : "false");
     });
+    if (suggIdx >= 0) hInput.setAttribute("aria-activedescendant", "sugg" + suggIdx);
   }
 
-  // One search box drives the page, so the hero hands its text to the header
-  // field rather than keeping a second copy of the query.
-  function runHeroSearch(text) {
+  function toResults() {
+    document.querySelector(".feedhead").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function runSearch(text, scroll) {
     qInput.value = text;
     hInput.value = text;
     hClear.hidden = !text;
-    closeSuggest();
+    bagMode = false;
     clearTimeout(timer);
     refresh();
-    document.querySelector(".feedhead").scrollIntoView({
-      behavior: "smooth", block: "start"
-    });
+    if (scroll) toResults();
   }
 
-  hInput.addEventListener("input", buildSuggest);
+  // Picking a suggestion goes straight to that club's page: the visitor
+  // named the club they want, so a list of one is a wasted step.
+  function pickSuggestion(c) {
+    closeSuggest();
+    if (c.slug) { location.href = "/clubs/" + c.slug; return; }
+    runSearch(c.name, true);
+  }
+
+  // Typing filters the list as you go (after a short pause), the way the old
+  // header box did; Enter puts the results in view and the keyboard away.
+  var timer;
+  hInput.addEventListener("input", function () {
+    buildSuggest();
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      qInput.value = hInput.value.trim();
+      refresh();
+    }, 220);
+  });
 
   hInput.addEventListener("keydown", function (e) {
     if (suggEl.hidden) return;
@@ -1563,10 +1637,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       markSuggest();
     } else if (e.key === "Enter" && suggIdx >= 0) {
       e.preventDefault();
-      runHeroSearch(suggList[suggIdx].name);
+      pickSuggestion(suggList[suggIdx]);
     } else if (e.key === "Escape") {
-      // Close the list only. Without this, a search field's default Escape
-      // also wipes what was typed.
       e.preventDefault();
       closeSuggest();
     }
@@ -1575,20 +1647,19 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   suggEl.addEventListener("click", function (e) {
     var b = e.target.closest(".sugg");
     if (!b) return;
-    runHeroSearch(suggList[Number(b.getAttribute("data-i"))].name);
+    pickSuggestion(suggList[Number(b.getAttribute("data-i"))]);
   });
 
   hForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    runHeroSearch(hInput.value.trim());
+    closeSuggest();
+    runSearch(hInput.value.trim(), true);
     hInput.blur();
   });
 
   hClear.addEventListener("click", function () {
-    hInput.value = "";
-    hClear.hidden = true;
     closeSuggest();
-    if (currentQuery()) { qInput.value = ""; refresh(); }
+    runSearch("", false);
     hInput.focus();
   });
 
@@ -1596,17 +1667,11 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     if (!e.target.closest(".herosearch")) closeSuggest();
   });
 
-  // Pressing Enter should put the results in view and the keyboard away, not
-  // submit a form to nowhere.
-  formEl.addEventListener("submit", function (e) {
-    e.preventDefault();
-    clearTimeout(timer);
-    refresh();
-    qInput.blur();
-    document.querySelector(".feedhead").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  // Back and forward between filter states.
+  window.addEventListener("popstate", function () { readURL(); render(); syncSide(); });
 
   readURL();
+  updateBagCount();
 
   // --- load ----------------------------------------------------------------
 
@@ -1617,6 +1682,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     })
     .then(function (d) {
       DATA = d;
+      BY_ID = {};
+      d.clubs.forEach(function (c) { BY_ID[c.id] = c; });
 
       SITE_CURRENCY = d.currency || "USD";
       var codes = Object.keys(d.currencies || {});
@@ -1627,20 +1694,19 @@ footer .kick{color:#fff;font:700 18px var(--display)}
         ? "This page holds more than one currency, so every figure names its own."
         : "All prices on this page are in " + currencyWords(SITE_CURRENCY) + ".";
 
-      var when = ago(d.generated_at);
-      syncLine.textContent = "Prices checked " + when;
-      syncDet.textContent = d.retailer_count.toLocaleString() + " sellers · " +
-        d.offer_count.toLocaleString() + " listings · refreshed daily";
+      syncLine.textContent = updatedText(d.generated_at);
+      syncDet.textContent = d.retailer_count.toLocaleString() + " sellers checked daily";
 
-      // Counted from the data on every load, so the claim never goes stale.
       document.getElementById("herohint").textContent =
-        d.club_count.toLocaleString() + " clubs across " +
-        d.retailer_count.toLocaleString() + " sellers. Totals include shipping where " +
-        "the seller states it. Prices checked " + when + ".";
+        "We check " + d.retailer_count.toLocaleString() + " golf sellers every day for " +
+        d.club_count.toLocaleString() + " clubs and rank them by what you actually pay, " +
+        "shipping included where the seller states it.";
+      hInput.placeholder = "Search " + d.club_count.toLocaleString() + " clubs: brand, model or loft";
 
       buildFlexChips();
       buildBrandChips();
       writeURL();   // drops any brand or flex the chips could not honour
+      pressAll();
 
       document.getElementById("footblurb").textContent =
         "New and used golf equipment prices from " + d.retailer_count.toLocaleString() +

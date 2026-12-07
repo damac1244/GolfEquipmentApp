@@ -97,3 +97,86 @@ tr.best{box-shadow:inset 4px 0 0 var(--flag)}
 .shot.noimg img{display:none}
 .shot .ph{display:none}
 .shot.noimg .ph,.shot>.ph:only-child{display:block}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   UX upgrade, December 2026: pick a fitting, one clear "Go to seller", a
+   plain answer to "is today a good price?", and a buy bar that stays in reach
+   on a phone. Older pages that lack these blocks are unaffected.
+   ────────────────────────────────────────────────────────────────────────── */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.masthead .baglink{color:var(--flag);display:inline-flex;align-items:center;gap:6px}
+.masthead .bagn{background:var(--flag);color:var(--green);border-radius:11px;min-width:22px;height:22px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px}
+
+.fitting{margin-top:24px}
+.fithead{font:700 17px var(--font);margin:0}
+.fits{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fit{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--n400);background:#fff;
+  color:var(--color-text);font:600 15px var(--font);cursor:pointer}
+.fit:hover{border-color:var(--green-2)}
+.fit[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.fitn{font-weight:400;opacity:.7;margin-left:4px}
+
+.buy{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:20px}
+.bestbox{padding:16px 18px;border-radius:12px;border:2px solid var(--new);background:var(--new-100)}
+.bestbox.p-used{border-color:var(--used);background:var(--used-100)}
+.bestbox .kick{font-weight:700;color:var(--new)}
+.bestbox.p-used .kick{color:var(--used)}
+.bestline{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:4px}
+.bestline b{font:800 clamp(2.4rem,6vw,3rem)/1 var(--display);letter-spacing:-.02em}
+.bestline .ship{font-size:15px;color:var(--n800)}
+.bestbox .who{display:block;font-size:15px;margin-top:6px}
+.buyrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.gobig{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;
+  border-radius:8px;background:var(--green);color:#fff;text-decoration:none;font:700 19px var(--display)}
+.gobig:hover{background:var(--green-2);color:#fff}
+.bagbig{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:8px;
+  border:2px solid var(--green);background:#fff;color:var(--green);font:700 17px var(--display);cursor:pointer}
+.bagbig[aria-pressed="true"]{background:var(--green);color:var(--flag)}
+.vianote{font-size:13px;color:var(--n700);margin-top:8px}
+.usedbox{padding:16px 18px;border-radius:12px;background:var(--used-100);color:var(--used-ink)}
+.usedbox .kick{font-weight:700;color:var(--used)}
+.usedbox b{display:block;font:800 2rem/1 var(--display);margin-top:6px}
+.usedbox .who{display:block;font-size:15px;margin-top:6px}
+
+.pricecheck{margin-top:18px;border:1px solid var(--color-divider);border-radius:12px;padding:14px 18px}
+.pricecheck h2{font:700 17px var(--font);margin:0}
+.pcbar{position:relative;height:10px;border-radius:5px;background:var(--n200,#e3ebe5);margin:22px 0 10px}
+.pcfill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--green-2);min-width:6px}
+.pcmark{position:absolute;top:-7px;width:4px;height:24px;margin-left:-2px;background:var(--color-text);border-radius:2px}
+.pclabels{display:flex;justify-content:space-between;gap:12px;font-size:14px;flex-wrap:wrap}
+.pclabels span:nth-child(2){text-align:center}
+.pclabels span:last-child{text-align:right}
+.pcnote{font-size:14px;color:var(--n700);margin-top:6px}
+
+h2 .count{font:400 16px var(--font);color:var(--n600)}
+tr[hidden]{display:none!important}
+
+.stickybuy{display:none}
+
+@media (max-width:620px){
+  .masthead nav a:not(.baglink){display:none}
+  .buy{grid-template-columns:minmax(0,1fr)}
+  .usedbox{padding:10px 14px}
+  .usedbox b{display:inline;font-size:1.4rem;margin-left:6px}
+  .pclabels span:nth-child(2){display:none}
+  .fits{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .fit{flex:none;white-space:nowrap}
+  /* Each offer as a card: seller and condition on the left, total and
+     button on the right (the grid comes from the rule above). */
+  tbody tr{border:1px solid var(--color-divider);border-radius:10px;margin-top:8px;padding:8px 0}
+  tbody tr.best{border-color:var(--flag)}
+  table{border-collapse:separate;border-spacing:0}
+  .scroller{margin-top:8px}
+  /* The buy bar: the best price and its button stay in reach as you scroll.
+     Shown by the script once the main button has scrolled away. */
+  .stickybuy{display:flex;align-items:center;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:#fff;border-top:1px solid var(--color-divider);box-shadow:0 -6px 18px #0e24181f;
+    padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+    transform:translateY(110%);transition:transform .18s ease}
+  .stickybuy.on{transform:none}
+  .sbprice{flex:1;min-width:0;line-height:1.15}
+  .sbprice b{display:block;font:800 26px var(--display)}
+  .sbprice span{display:block;font-size:13px;color:var(--n700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.hasbar footer{padding-bottom:96px}
+}

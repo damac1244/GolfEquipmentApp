@@ -430,3 +430,13 @@ def _run_standalone() -> int:
 if __name__ == "__main__":
     raise SystemExit(_run_standalone())
 
+
+
+def test_model_names_keep_their_real_casing():
+    from export_prices import model_title
+    assert model_title("tsr3") == "TSR3"
+    assert model_title("zxi ls") == "ZXi LS"
+    assert model_title("qi10 max") == "Qi10 Max"
+    assert model_title("pro v1x") == "Pro V1x"
+    assert model_title("spider tour") == "Spider Tour"
+    assert club_name(_variant(brand="Titleist", model="tsr3", type_="driver")) == "Titleist TSR3 Driver"
