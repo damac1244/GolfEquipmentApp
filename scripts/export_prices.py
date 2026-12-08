@@ -31,6 +31,7 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app import db  # noqa: E402
+from app import fx  # noqa: E402
 
 SIZE_WARN_MB = 2.0
 
@@ -524,6 +525,9 @@ def main() -> None:
                          "(2 = only real comparisons)")
     ap.add_argument("--new-only", action="store_true",
                     help="exclude used and open-box listings")
+    ap.add_argument("--no-fx", action="store_true",
+                    help="skip exchange rates (the site then shows the data's "
+                         "own currency only)")
     args = ap.parse_args()
 
     conn = db.connect()
@@ -539,6 +543,21 @@ def main() -> None:
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
+
+    # Exchange rates, so the site can show visitors their own currency. Only
+    # when the data is in one currency: converting a mixed file would hide
+    # which figures were which. Yesterday's file supplies a fallback.
+    fx_note = "skipped"
+    if not args.no_fx and len(payload["currencies"]) == 1:
+        previous = None
+        try:
+            previous = json.loads(out.read_text()).get("fx")
+        except (OSError, ValueError, AttributeError):
+            pass
+        rates, fx_note = fx.rates_for(payload["currency"], previous)
+        if rates:
+            payload["fx"] = rates
+
     out.write_text(json.dumps(payload, separators=(",", ":")))
 
     size_mb = out.stat().st_size / 1_048_576
@@ -549,6 +568,9 @@ def main() -> None:
     if len(mix) > 1:
         print("  ! More than one currency in the data. Offers outside the "
               "majority currency are flagged and kept out of headline prices.")
+    fx_line = payload.get("fx")
+    print(f"exchange rates: {fx_note}"
+          + (f" ({len(fx_line['rates'])} currencies, {fx_line['date']})" if fx_line else ""))
     print(f"-> {out} ({size_mb:.2f} MB)")
 
     if size_mb > SIZE_WARN_MB:
