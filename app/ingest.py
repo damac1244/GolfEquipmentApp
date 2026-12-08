@@ -30,6 +30,37 @@ from .matching import ProductIndex, parse
 log = logging.getLogger("ingest")
 
 
+def reclassify(conn: sqlite3.Connection) -> int:
+    """
+    Re-derive each saved product's club type from its name with today's rules.
+
+    Types are fixed when a product is first created, so a matcher fix (for
+    example putters once filed as golf balls) never reached products already
+    in the database. When today's parser gives a different, non-empty type,
+    update the type, name and model; the match key stays so offers still attach.
+
+    Returns the number of products changed.
+    """
+    changed = 0
+    rows = conn.execute(
+        "SELECT id, display_name, brand, club_type, model FROM products"
+    ).fetchall()
+    for row in rows:
+        fresh = parse(row["display_name"], brand=row["brand"])
+        if not fresh.club_type or fresh.club_type == row["club_type"]:
+            continue
+        conn.execute(
+            "UPDATE products SET club_type = ?, display_name = ?, model = ?, "
+            "updated_at = datetime('now') WHERE id = ?",
+            (fresh.club_type, fresh.display_name or row["display_name"],
+             fresh.model or row["model"], row["id"]),
+        )
+        changed += 1
+    if changed:
+        log.info("reclassified %d products with current matching rules", changed)
+    return changed
+
+
 def ingest_offers(conn: sqlite3.Connection, offers: list[RawOffer]) -> tuple[int, int]:
     """
     Match a batch of raw offers into products and upsert both.
@@ -39,6 +70,7 @@ def ingest_offers(conn: sqlite3.Connection, offers: list[RawOffer]) -> tuple[int
     The index is seeded from products already in the database so a second run
     attaches new offers to existing products instead of creating duplicates.
     """
+    reclassify(conn)
     index = ProductIndex()
     key_to_id: dict[str, int] = {}
 
