@@ -180,3 +180,13 @@ tr[hidden]{display:none!important}
   .sbprice span{display:block;font-size:13px;color:var(--n700);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.hasbar footer{padding-bottom:96px}
 }
+
+/* Currency picker and converted prices. Converted figures carry "≈"; the
+   seller's own figure sits beside each way to buy. */
+.curbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:18px 0 -4px;font-size:14px;color:var(--n800)}
+.curbar[hidden]{display:none}
+.curbar .curlabel{font-weight:700}
+.curbar .cursel{font:600 14px inherit;font-family:inherit;padding:4px 8px;border:1px solid var(--n300,#c9cfc9);border-radius:6px;background:#fff;color:inherit;max-width:15em}
+.curbar .curnote{color:var(--n700)}
+.orig{display:block;font-size:12px;color:var(--n700);white-space:nowrap}
+#bestorig{font-weight:600}

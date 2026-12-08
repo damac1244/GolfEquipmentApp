@@ -25,7 +25,12 @@
   var price = parseFloat(body.getAttribute("data-price"));
   if (isNaN(price)) price = null;
 
+  var FX = window.TBD_FX || null;
+
   function money(n) {
+    // In the visitor's own currency when they are outside the US: "≈ CA$962".
+    var conv = FX && FX.money(n, cur);
+    if (conv) return conv;
     try {
       return new Intl.NumberFormat(undefined, { style: "currency", currency: cur,
         currencyDisplay: "narrowSymbol", minimumFractionDigits: 2 }).format(n);
@@ -80,7 +85,9 @@
 
   // Rows are cheapest first, so the first visible row is the best price for
   // the fitting on screen. The best box and the buy bar follow it.
+  var lastPick = null;
   function showFitting(v, label) {
+    lastPick = [v, label];
     var first = null, n = 0;
     rows.forEach(function (r) {
       var show = v === "" || r.getAttribute("data-v") === v;
@@ -91,15 +98,17 @@
     if (first) first.classList.add("best");
     if (countEl) countEl.textContent = v === "" ? "" : "(" + n + " for " + label + ")";
     if (!first) return;
-    var total = money(parseFloat(first.getAttribute("data-total")));
+    var usd = parseFloat(first.getAttribute("data-total"));
+    var total = money(usd);
     var seller = first.getAttribute("data-seller");
     var url = first.getAttribute("data-url");
     setText("besttotal", total);
-    setText("bestship", first.getAttribute("data-ship"));
+    setText("bestship", convText(first.getAttribute("data-ship")));
     setText("bestseller", seller);
     setText("bestgoname", "Go to " + seller);
     setText("sbtotal", total);
-    setText("sbseller", seller);
+    setText("sbseller", sellerWithPrice(usd, seller));
+    setOrig(usd);
     ["bestgo", "sbgo"].forEach(function (k) {
       var a = document.getElementById(k);
       if (a) a.setAttribute("href", url);
@@ -137,6 +146,97 @@
       });
       if (match.length === 1) match[0].click();
     }
+  }
+
+  // --- the visitor's own currency ------------------------------------------
+  // The page is written in the sellers' currency (US dollars). When the
+  // visitor is elsewhere, every figure in the page body is converted for
+  // display and marked "≈", and the seller's own figure is kept beside each
+  // buy button so nobody is surprised at checkout. Title, description and
+  // structured data stay in US dollars: that is what search engines index.
+  var PRICE_RE = /\$\d[\d,]*\.\d{2}/g;
+  function convText(t) {
+    if (!t || !FX || !FX.converting()) return t;
+    return t.replace(PRICE_RE, function (m) {
+      return FX.money(parseFloat(m.slice(1).replace(/,/g, "")), cur) || m;
+    });
+  }
+  function sellerWithPrice(usd, seller) {
+    return FX && FX.converting() && !isNaN(usd)
+      ? FX.original(usd, cur) + " at " + seller : seller;
+  }
+  function setOrig(usd) {
+    var el = document.getElementById("bestorig");
+    if (!el) return;
+    var on = FX && FX.converting() && !isNaN(usd);
+    el.hidden = !on;
+    el.textContent = on ? FX.original(usd, cur) + " " : "";
+  }
+
+  var texts = [];
+  function collectTexts(root) {
+    if (!root) return;
+    var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walk.nextNode())) {
+      PRICE_RE.lastIndex = 0;
+      if (PRICE_RE.test(node.nodeValue)) texts.push([node, node.nodeValue]);
+    }
+  }
+
+  function applyCurrency() {
+    texts.forEach(function (t) { t[0].nodeValue = convText(t[1]); });
+    var on = FX && FX.converting();
+    rows.forEach(function (r) {
+      var cell = r.querySelector(".total");
+      if (!cell) return;
+      var orig = r.querySelector(".orig");
+      if (!orig) {
+        orig = document.createElement("span");
+        orig.className = "orig";
+        cell.parentNode.insertBefore(orig, cell.nextSibling);
+      }
+      orig.hidden = !on;
+      orig.textContent = on ? FX.original(parseFloat(r.getAttribute("data-total")), cur) +
+        " at the seller" : "";
+    });
+    if (lastPick) showFitting(lastPick[0], lastPick[1]);
+    else {
+      var top = rows[0];
+      if (top) {
+        var usd = parseFloat(top.getAttribute("data-total"));
+        setOrig(usd);
+        setText("sbseller", sellerWithPrice(usd, top.getAttribute("data-seller")));
+      }
+    }
+    var note = document.getElementById("fxnote");
+    if (note) {
+      note.hidden = !on;
+      note.textContent = on ? " Figures marked \u2248 are converted to " + FX.code() +
+        " at the day's exchange rate, for guidance only; the seller charges in " +
+        cur + " and your card sets the final amount." : "";
+    }
+  }
+
+  var fxData = null;
+  try { fxData = JSON.parse(body.getAttribute("data-fx") || "null"); } catch (e) { fxData = null; }
+  if (FX && fxData && fxData.base === cur) {
+    // The best box's "at <seller>" line gets a slot for the seller's figure.
+    var who = document.getElementById("bestseller");
+    if (who && who.parentNode) {
+      var slot = document.createElement("span");
+      slot.id = "bestorig";
+      slot.hidden = true;
+      who.parentNode.insertBefore(slot, who.parentNode.firstChild);
+    }
+    collectTexts(document.querySelector("main"));
+    collectTexts(document.getElementById("stickybuy"));
+    FX.setRates(fxData);
+    FX.onChange(applyCurrency);
+    FX.ready(function () {
+      FX.picker(document.getElementById("curbar"));
+      applyCurrency();
+    });
   }
 
   // --- the buy bar on phones ------------------------------------------------

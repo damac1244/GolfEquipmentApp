@@ -412,6 +412,14 @@ footer .kick{color:#fff;font:700 18px var(--display)}
 .trust{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:14px;color:#cfe0d5}
 .trust li{display:flex;flex-direction:column;line-height:1.3}
 .trust b{color:#fff;font-weight:700}
+/* currency picker: the visitor's own currency, converted and marked "≈" */
+.curbar{gap:2px 8px}
+.curbar .curlabel{color:#fff;font-weight:700}
+.curbar .cursel{font:600 14px var(--body,inherit);color:#fff;background:transparent;border:1px solid #ffffff66;
+  border-radius:6px;padding:2px 6px;max-width:15em}
+.curbar .cursel option{color:#131211}
+.curbar .curnote{color:#cfe0d5}
+.cardorig{color:var(--n700)}
 
 /* — shop by club — */
 .shopby{padding-top:26px}
@@ -520,6 +528,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   .trust li{flex-direction:row;gap:5px}
   .trust li span{display:none}
   .trust li:first-child span{display:inline}
+  .trust li.curbar{flex-wrap:wrap;align-items:center}
+  .trust li.curbar .curnote{display:block;flex-basis:100%;font-size:12px}
   .shopby{padding-top:14px}
   .shopby h2{font-size:20px;margin-bottom:8px}
   .tiles{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;scrollbar-width:none;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad)}
@@ -591,6 +601,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       <li><b id="syncline">Loading prices…</b><span id="syncdetail"></span></li>
       <li><b>Ranked by total price</b><span>shipping included where stated</span></li>
       <li><b>No paid placement</b><span>nobody pays for a higher spot</span></li>
+      <li class="curbar" id="curbar" hidden></li>
     </ul>
   </div>
 </section>
@@ -725,6 +736,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   </div>
 </footer>
 
+<script src="/fx.js"></script>
 <script>
 (function () {
   "use strict";
@@ -839,6 +851,9 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   function money(n, cur) {
     if (n === null || n === undefined) return "—";
     var c = cur || SITE_CURRENCY;
+    // In the visitor's currency when they are not in the US: "≈ CA$962".
+    var conv = window.TBD_FX && TBD_FX.money(n, c);
+    if (conv) return conv;
     var f = formatter(c);
     if (f) return f.format(n);
     return (MIXED ? c + " " : "$") + n.toFixed(2);
@@ -1062,6 +1077,13 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     return null;
   }
 
+  // When figures are converted, say what the seller actually charges right
+  // where the link to the seller is: "US$702.99 at eBay".
+  function atSeller(o) {
+    if (!(window.TBD_FX && TBD_FX.converting() && !MIXED)) return 'at ';
+    return '<span class="cardorig">' + esc(TBD_FX.original(o.total, o.currency)) + '</span> at ';
+  }
+
   function sellerLink(o) {
     var via = destination(o.url);
     return '<a href="' + esc(o.url) + '" target="_blank" rel="nofollow noopener sponsored"' +
@@ -1137,14 +1159,14 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     var newBox = bestNew
       ? '<div class="cardnew"><span class="kick">New from</span>' +
         '<b class="amt num">' + money(bestNew.total, bestNew.currency) + '</b>' +
-        '<span class="cardat">at ' + sellerLink(bestNew) + ' · ' + esc(shipText(bestNew)) + '</span>' +
+        '<span class="cardat">' + atSeller(bestNew) + sellerLink(bestNew) + ' · ' + esc(shipText(bestNew)) + '</span>' +
         save + '</div>'
       : '<p class="noused" style="background:var(--n100);color:var(--n700)">New: no seller we reach lists it new.</p>';
 
     var usedBox = bestUsed
       ? '<div class="cardused"><span class="kick">Used from</span>' +
         '<b class="amt num">' + money(bestUsed.total, bestUsed.currency) + '</b>' +
-        '<span class="cardat">at ' + sellerLink(bestUsed) + ' · ' + esc(conditionWord(bestUsed)) + '</span>' +
+        '<span class="cardat">' + atSeller(bestUsed) + sellerLink(bestUsed) + ' · ' + esc(conditionWord(bestUsed)) + '</span>' +
         (bestNew ? "" : save) + '</div>'
       : '<p class="noused">Used: none listed yet</p>';
 
@@ -1712,8 +1734,31 @@ footer .kick{color:#fff;font:700 18px var(--display)}
         "New and used golf equipment prices from " + d.retailer_count.toLocaleString() +
         " sellers, condition-matched and time-stamped.";
 
-      render();
-      syncSide();
+      // Show prices in the visitor's currency once we know it. Without rates,
+      // or without fx.js, everything stays in the data's own currency.
+      function currencyLine() {
+        if (MIXED || !(window.TBD_FX && TBD_FX.converting())) return;
+        curEl.textContent = "Shown in " + TBD_FX.code() + " (approx.)";
+        curEl.title = "Converted from " + currencyWords(SITE_CURRENCY) +
+          " at the day's exchange rate. Sellers charge in " + SITE_CURRENCY + ".";
+      }
+      if (window.TBD_FX && d.fx && !MIXED) {
+        TBD_FX.setRates(d.fx);
+        TBD_FX.onChange(function () {
+          curEl.textContent = "Prices in " + SITE_CURRENCY;
+          currencyLine();
+          render();
+        });
+        TBD_FX.ready(function () {
+          TBD_FX.picker(document.getElementById("curbar"));
+          currencyLine();
+          render();
+          syncSide();
+        });
+      } else {
+        render();
+        syncSide();
+      }
     })
     .catch(function () {
       syncLine.textContent = "Prices are refreshing";

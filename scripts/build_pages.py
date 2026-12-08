@@ -379,7 +379,8 @@ BAG_SVG = ('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" '
            '<path d="M9.5 7V4.5h5V7"/></svg>')
 
 
-def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> str:
+def render(club: dict, slug: str, generated: str, neighbours: list[tuple],
+           fx: dict | None = None) -> str:
     offers = live_offers(club)
     currency = club.get("currency") or "USD"
     url = f"{SITE}/clubs/{slug}"
@@ -512,6 +513,12 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
                   + '" data-name="' + esc(name) + '" data-price="'
                   + esc(cheapest["total"] if cheapest else "") + '" data-cur="'
                   + esc(currency) + '"')
+    # The day's exchange rates, so fx.js can show visitors their own currency
+    # without a second download. Only when they convert from this currency.
+    if fx and fx.get("base") == currency and fx.get("rates"):
+        data_attrs += (' data-fx="' + esc(json.dumps(
+            {"base": fx["base"], "date": fx.get("date"), "rates": fx["rates"]},
+            separators=(",", ":"))) + '"')
 
     type_link = '<a href="/?type=' + esc(ctype or "") + '">' + esc(plural.capitalize()) + "</a>"
 
@@ -535,6 +542,7 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
 <meta property="og:url" content="{esc(url)}">
 <meta property="og:type" content="website">
 {structured_data(club, offers, url)}
+<script src="/fx.js" defer></script>
 <script src="/club.js" defer></script>
 </head>
 <body{data_attrs}>
@@ -566,6 +574,8 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
 
 {fitting_picker(club, offers)}
 
+<div class="curbar" id="curbar" hidden></div>
+
 {price_block}
 
 {price_check(club, offers, currency)}
@@ -574,7 +584,7 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple]) -> st
 {table}
 
 <p class="note">Totals include shipping where the seller states it, in
-{esc(currency)}. Prices are collected once a day from public shopping listings
+{esc(currency)}.<span id="fxnote" hidden></span> Prices are collected once a day from public shopping listings
 and are not guaranteed — check the seller's own page before you buy. Ranking is
 by total price and nothing else.</p>
 
@@ -708,6 +718,7 @@ def main() -> None:
     clubs_dir.mkdir(parents=True, exist_ok=True)
 
     generated = payload.get("generated_at", "")[:10] or date.today().isoformat()
+    fx = payload.get("fx")
     today = date.today().isoformat()
 
     taken: dict[str, str] = {}
@@ -722,7 +733,7 @@ def main() -> None:
         siblings = [p for p in by_type.get(club.get("type"), [])
                     if p[0] != slug][:6]
         (clubs_dir / f"{slug}.html").write_text(
-            render(club, slug, generated, siblings), encoding="utf-8"
+            render(club, slug, generated, siblings, fx), encoding="utf-8"
         )
         written.append((slug, club.get("name") or slug, club.get("type")))
 
