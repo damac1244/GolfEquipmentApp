@@ -174,6 +174,12 @@ def test_club_type(title, expected):
     ("Taylor Made Qi35 Driver", "TaylorMade"),
     ("TAYLORMADE GOLF Qi35 Driver", "TaylorMade"),
     ("Callaway Golf Elyte Driver", "Callaway"),
+    ("PXG Lightning Max 10K Driver 10.5 Regular RH", "PXG"),
+    ("PXG 0311 Gen8 P Irons 5-PW Stiff", "PXG"),
+    ("Parsons Xtreme Golf 0311 XP Irons", "PXG"),
+    ("Evnroll ER5v Putter 34 RH", "Evnroll"),
+    ("Odyssey Toulon Design Austin Putter 35", "Toulon"),
+    ("Toulon Design Garage Putter 34", "Toulon"),
 ])
 def test_brand_longest_alias_wins(title, expected):
     """"Titleist Scotty Cameron" is a Scotty Cameron, not a Titleist."""
@@ -384,6 +390,17 @@ def test_parent_brand_does_not_survive_in_a_sub_brand_model():
         "Titleist Vokey Design SM10 Wedge 56.0 RH",
     ]}
     assert len(keys) == 1, keys
+
+
+def test_pxg_listings_are_kept_and_merged():
+    """PXG had seed queries but no brand entry, so every listing was dropped."""
+    index = ProductIndex()
+    parsed = [parse(t) for t in [
+        "PXG 0311 Gen8 P Irons 5-PW Stiff RH",
+        "Parsons Xtreme Golf PXG 0311 Gen8 P Irons 5-PW Stiff RH",
+    ]]
+    assert all(p.brand == "PXG" and p.club_type == "iron_set" for p in parsed)
+    assert len({index.assign(p) for p in parsed}) == 1
 
 
 def test_scotty_cameron_keeps_its_parent_brand_out_of_the_model():
