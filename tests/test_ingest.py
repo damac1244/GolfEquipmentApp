@@ -155,6 +155,39 @@ def test_a_partial_run_still_prunes():
     assert fresh == 120
 
 
+def _product(conn, pid, name, brand, club_type, model):
+    conn.execute(
+        "INSERT INTO products (id, match_key, display_name, brand, club_type, model) "
+        "VALUES (?,?,?,?,?,?)",
+        (pid, f"key-{pid}", name, brand, club_type, model),
+    )
+
+
+def test_old_putters_filed_as_golf_balls_are_refiled():
+    """A matcher fix reaches products saved before the fix."""
+    conn = _db()
+    _product(conn, 10, "Odyssey Ai One 2 Db Putter Golf Balls", "Odyssey",
+             "golf_balls", "ai one 2 db putter")
+    assert ingest.reclassify(conn) >= 1
+    row = conn.execute("SELECT club_type, display_name, match_key FROM products "
+                       "WHERE id = 10").fetchone()
+    assert row["club_type"] == "putter"
+    assert "Golf Balls" not in row["display_name"]
+    assert row["match_key"] == "key-10"
+
+
+def test_correctly_typed_products_are_left_alone():
+    conn = _db()
+    _product(conn, 11, "Titleist Pro V1 Golf Balls", "Titleist", "golf_balls", "pro v1")
+    _product(conn, 12, "Ping G440 Max Driver", "Ping", "driver", "g440 max")
+    before = conn.execute("SELECT id, club_type, display_name, model FROM products "
+                          "WHERE id IN (11, 12) ORDER BY id").fetchall()
+    ingest.reclassify(conn)
+    after = conn.execute("SELECT id, club_type, display_name, model FROM products "
+                         "WHERE id IN (11, 12) ORDER BY id").fetchall()
+    assert [tuple(r) for r in before] == [tuple(r) for r in after]
+
+
 def _run_standalone() -> int:
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]
