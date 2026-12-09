@@ -1147,14 +1147,12 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       ? '<a href="' + esc(href) + '">' + esc(c.name) + '</a>'
       : esc(c.name);
 
-    // The saving is the biggest gap between sellers of one identical fitting
-    // (the export measures it that way on purpose), so it is a real choice
-    // someone can make, not a 9° stiff against a 12° ladies.
-    var save = c.sellers > 1 && c.spread >= 1
-      ? '<span class="cardsave">' + esc(money(c.spread, c.currency)) +
-        ' less than the priciest seller</span>'
-      : (c.sellers === 1 ? '<span class="cardsave" style="color:var(--n700);font-weight:600">' +
-        'Only one seller so far</span>' : "");
+    // No "$X less than the priciest seller" line: the priciest listing is
+    // too often a mismatched product, which made the saving bigger than the
+    // club's own price on about 1 club in 10. Dan chose to drop it (Dec 2026).
+    var save = c.sellers === 1
+      ? '<span class="cardsave" style="color:var(--n700);font-weight:600">' +
+        'Only one seller so far</span>' : "";
 
     var newBox = bestNew
       ? '<div class="cardnew"><span class="kick">New from</span>' +

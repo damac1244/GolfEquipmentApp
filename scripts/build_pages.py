@@ -412,10 +412,10 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple],
     elif len({o.get("retailer") for o in offers}) == 1:
         headline = "Only one seller lists this club, so there is no other price to compare it with yet."
     else:
-        spread = club.get("spread") or 0
-        headline = (f"{money(spread, currency)} between the cheapest and priciest "
-                    f"seller of the same fitting." if spread >= 1
-                    else "Prices are close together across sellers.")
+        # No cheapest-to-priciest gap here: the priciest listing is too often
+        # a mismatched product, so the gap overstated the saving.
+        sellers = len({o.get("retailer") for o in offers})
+        headline = f"Compared across {sellers} sellers, cheapest delivered price first."
 
     rows = "".join(
         offer_row(o, currency, is_best=(o is cheapest)) for o in offers
