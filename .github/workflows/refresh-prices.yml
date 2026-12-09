@@ -15,10 +15,9 @@ name: Refresh prices
 
 on:
   schedule:
-    # 06:00 America/Toronto (11:00 UTC). GitHub's scheduler is best-effort and
-    # often runs late under load — fine for daily prices, not for anything
-    # time-critical.
-    - cron: "0 11 * * *"
+    # 06:37 America/Toronto (11:37 UTC). Not on the hour: GitHub's scheduler is
+    # busiest at :00 and was starting this run 7-12 hours late, or skipping it.
+    - cron: "37 11 * * *"
   workflow_dispatch:        # the "Run workflow" button
 
 concurrency:
@@ -137,6 +136,9 @@ jobs:
             echo "No price changes today."
           else
             git commit -m "Prices: $(date -u '+%Y-%m-%d')"
+            # Pick up anything pushed while this run was working, so the push
+            # is not refused. On a clash in the generated files, keep ours.
+            git pull --rebase -X theirs origin main
             git push
           fi
 
