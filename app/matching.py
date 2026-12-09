@@ -60,6 +60,13 @@ BRAND_ALIASES: dict[str, list[str]] = {
     "Bettinardi": ["bettinardi"],
     "L.A.B. Golf": ["l.a.b. golf", "lab golf", "l.a.b."],
     "Sub 70": ["sub 70", "sub70"],
+    # These three had seed queries but no entry here, so every listing was
+    # dropped as "no brand" and the paid searches returned nothing.
+    "PXG": ["pxg", "parsons xtreme golf", "parsons xtreme"],
+    "Evnroll": ["evnroll"],
+    # Owned by Odyssey and often sold as "Odyssey Toulon ...". The long alias
+    # beats plain "odyssey", so those titles land here rather than splitting.
+    "Toulon": ["odyssey toulon", "toulon design", "toulon"],
 }
 
 # Club type -> patterns. Checked in this order; first hit wins, so the more
