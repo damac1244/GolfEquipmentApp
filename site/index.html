@@ -640,6 +640,30 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       </div>
 
       <div class="sideblock">
+        <div class="kick">Model year</div>
+        <div class="row" id="years">
+          <button class="chip" type="button" data-year="" aria-pressed="true">Any year</button>
+          <button class="chip" type="button" data-year="2026" aria-pressed="false">2026</button>
+          <button class="chip" type="button" data-year="2025" aria-pressed="false">2025</button>
+          <button class="chip" type="button" data-year="2024" aria-pressed="false">2024</button>
+          <button class="chip" type="button" data-year="2023" aria-pressed="false">2023</button>
+          <button class="chip" type="button" data-year="2022" aria-pressed="false">2022</button>
+          <button class="chip" type="button" data-year="2021" aria-pressed="false">2021</button>
+          <button class="chip" type="button" data-year="2020" aria-pressed="false">2020</button>
+          <button class="chip" type="button" data-year="old" aria-pressed="false">Older</button>
+        </div>
+      </div>
+
+      <div class="sideblock">
+        <div class="kick">Made for</div>
+        <div class="row" id="fors">
+          <button class="chip" type="button" data-for="" aria-pressed="true">Everyone</button>
+          <button class="chip" type="button" data-for="women" aria-pressed="false">Women</button>
+          <button class="chip" type="button" data-for="junior" aria-pressed="false">Juniors</button>
+        </div>
+      </div>
+
+      <div class="sideblock">
         <div class="kick">Your specs</div>
         <div class="row" id="hands" style="margin-top:10px">
           <button class="chip" type="button" data-hand="" aria-pressed="true">Either hand</button>
@@ -681,6 +705,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
         <label class="sortbox" for="sortsel">Sort
           <select id="sortsel">
             <option value="sellers">Most sellers</option>
+            <option value="newest">Newest models</option>
             <option value="saving">Biggest saving</option>
             <option value="price">Lowest price</option>
             <option value="az">A to Z</option>
@@ -750,6 +775,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   var hands     = document.getElementById("hands");
   var handNote  = document.getElementById("handnote");
   var flexes    = document.getElementById("flexes");
+  var yearsEl   = document.getElementById("years");
+  var forsEl    = document.getElementById("fors");
   var brands    = document.getElementById("brands");
   var headEl    = document.getElementById("heading");
   var moreBtn   = document.getElementById("more");
@@ -774,6 +801,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   var handFilter = "";   // "", "RH" or "LH"
   var flexFilter = "";   // "" or a flex code present in the data
   var brandFilter = "";  // "" or a brand name present in the data
+  var yearFilter = "";   // "", a year such as "2024", or "old" (before 2020 or unknown)
+  var forFilter = "";    // "", "women" or "junior"
   var bagMode = false;   // showing only the clubs saved to My bag
   var FLEX_LABEL = { L: "Ladies", A: "Senior", R: "Regular", S: "Stiff", X: "X-Stiff" };
   var sortBy = "sellers";
@@ -799,9 +828,41 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     },
     saving:  function (a, b) { return b.spread - a.spread; },
     price:   function (a, b) { return a.best - b.best; },
+    // Newest release first. A club whose generation is unclear sorts by the
+    // newest year it could be; clubs with no known year go last.
+    newest:  function (a, b) {
+      return newestYear(b) - newestYear(a) || b.sellers - a.sellers;
+    },
     az:      byName
   };
-  var SORT_LABEL = { sellers: "most sellers first", saving: "biggest saving first",
+  function clubYears(c) {
+    return c.release_years && c.release_years.length ? c.release_years
+      : (c.release_year ? [c.release_year] : []);
+  }
+  function newestYear(c) {
+    var ys = clubYears(c);
+    return ys.length ? Math.max.apply(null, ys) : 0;
+  }
+  // "2024 model", or "2023 or 2025 model" when sellers never said which.
+  function yearText(c) {
+    var ys = clubYears(c);
+    if (!ys.length) return "";
+    if (ys.length === 1) return ys[0] + " model";
+    return ys.slice(0, -1).join(", ") + " or " + ys[ys.length - 1] + " model";
+  }
+  function yearMatches(c) {
+    if (!yearFilter) return true;
+    var ys = clubYears(c);
+    if (yearFilter === "old") return !ys.length || Math.max.apply(null, ys) < 2020;
+    return ys.indexOf(+yearFilter) !== -1;
+  }
+  function forMatches(c) {
+    if (!forFilter) return true;
+    if (forFilter === "women") return c.audience === "women" || !!c.has_womens;
+    return c.audience === forFilter;
+  }
+
+  var SORT_LABEL = { sellers: "most sellers first", newest: "newest models first", saving: "biggest saving first",
                      price: "lowest price first", az: "A to Z" };
 
   var TYPE_PLURAL = {
@@ -984,11 +1045,13 @@ footer .kick{color:#fff;font:700 18px var(--display)}
         return false;
       }
       if (!skipBrand && brandFilter && brandOf(c) !== brandFilter) return false;
+      if (!yearMatches(c) || !forMatches(c)) return false;
       if (condFilter === "used" && (c.used_from === null || c.used_from === undefined)) return false;
       if (condFilter === "new" && (c.new_from === null || c.new_from === undefined)) return false;
       if (lowFilter && !c.is_low) return false;
       if (!words.length) return true;
-      var hay = (c.name + " " + (c.brand || "") + " " + (c.model || "")).toLowerCase();
+      var hay = (c.name + " " + (c.brand || "") + " " + (c.model || "") + " " +
+                 (c.family || "") + " " + clubYears(c).join(" ")).toLowerCase();
       return words.every(function (w) { return hay.indexOf(w) !== -1; });
     });
     return list.slice().sort(SORTS[sortBy] || SORTS.sellers);
@@ -1129,8 +1192,11 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     var href = clubHref(c);
     var lead = bestNew || bestUsed;
 
-    var spec = [TYPE_LABEL[c.type] || "Club",
-                c.sellers + (c.sellers === 1 ? " seller" : " sellers")];
+    var spec = [TYPE_LABEL[c.type] || "Club"];
+    if (yearText(c)) spec.push(yearText(c));
+    if (c.audience === "women") spec.push("Women’s");
+    if (c.audience === "junior") spec.push("Junior");
+    spec.push(c.sellers + (c.sellers === 1 ? " seller" : " sellers"));
     if (lead) spec.push(seenLabel(lead.seen));
 
     var low = c.is_low ? '<span class="flagpill">Lowest in 90 days</span>' : "";
@@ -1262,6 +1328,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     if (handFilter) u.set("hand", handFilter);
     if (flexFilter) u.set("flex", flexFilter);
     if (brandFilter) u.set("brand", brandFilter);
+    if (yearFilter) u.set("year", yearFilter);
+    if (forFilter) u.set("for", forFilter);
     if (bagMode) u.set("bag", "1");
     if (sortBy !== "sellers") u.set("sort", sortBy);
     var s = u.toString();
@@ -1374,6 +1442,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     press(lows, "data-low", lowFilter);
     press(flexes, "data-flex", flexFilter);
     press(brands, "data-brand", brandFilter);
+    press(yearsEl, "data-year", yearFilter);
+    press(forsEl, "data-for", forFilter);
     sortSel.value = sortBy;
     Array.prototype.forEach.call(document.querySelectorAll(".topnav a"), function (a) {
       a.setAttribute("aria-current", a.getAttribute("data-type") === typeFilter ? "true" : "false");
@@ -1396,6 +1466,10 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     handFilter = (hd === "RH" || hd === "LH") ? hd : "";
     flexFilter = (u.get("flex") || "").toUpperCase();
     brandFilter = u.get("brand") || "";
+    var yr = u.get("year") || "";
+    yearFilter = (yr === "old" || /^20[0-9]{2}$/.test(yr)) ? yr : "";
+    var fr = u.get("for") || "";
+    forFilter = (fr === "women" || fr === "junior") ? fr : "";
     bagMode = u.get("bag") === "1";
     var s = u.get("sort") || "sellers";
     sortBy = SORTS[s] ? s : "sellers";
@@ -1418,6 +1492,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     bag: function () { bagMode = false; },
     type: function () { typeFilter = ""; },
     brand: function () { brandFilter = ""; },
+    year: function () { yearFilter = ""; },
+    "for": function () { forFilter = ""; },
     hand: function () { handFilter = ""; },
     flex: function () { flexFilter = ""; },
     cond: function () { condFilter = ""; },
@@ -1430,6 +1506,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     if (currentQuery()) on.push(["q", "“" + currentQuery() + "”"]);
     if (typeFilter) on.push(["type", TYPE_CHIP[typeFilter] || typeFilter]);
     if (brandFilter) on.push(["brand", brandFilter]);
+    if (yearFilter) on.push(["year", yearFilter === "old" ? "Before 2020" : yearFilter + " models"]);
+    if (forFilter) on.push(["for", forFilter === "women" ? "For women" : "For juniors"]);
     if (handFilter) on.push(["hand", handFilter === "RH" ? "Right-handed" : "Left-handed"]);
     if (flexFilter) on.push(["flex", (FLEX_LABEL[flexFilter] || flexFilter) + " flex"]);
     if (condFilter) on.push(["cond", condFilter === "new" ? "New" : "Used listed"]);
@@ -1504,6 +1582,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   chipGroup(hands, "data-hand", function (v) { handFilter = v; });
   chipGroup(flexes, "data-flex", function (v) { flexFilter = v; });
   chipGroup(brands, "data-brand", function (v) { brandFilter = v; });
+  chipGroup(yearsEl, "data-year", function (v) { yearFilter = v; });
+  chipGroup(forsEl, "data-for", function (v) { forFilter = v; });
 
   sortSel.addEventListener("change", function () {
     sortBy = SORTS[sortSel.value] ? sortSel.value : "sellers";
@@ -1583,7 +1663,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
 
     var words = q.split(/\s+/);
     suggList = DATA.clubs.filter(function (c) {
-      var hay = (c.name + " " + (c.brand || "") + " " + (c.model || "")).toLowerCase();
+      var hay = (c.name + " " + (c.brand || "") + " " + (c.model || "") + " " +
+                 (c.family || "") + " " + clubYears(c).join(" ")).toLowerCase();
       return words.every(function (w) { return hay.indexOf(w) !== -1; });
     }).sort(function (a, b) { return b.sellers - a.sellers; }).slice(0, 6);
 

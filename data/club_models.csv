@@ -1,0 +1,337 @@
+# The reference list of modern clubs, 2020 onward.
+#
+# What this file does:
+#   1. Gives every club on the site a release year ("2024") so you can sort and
+#      filter by it. Seller titles almost never say the year.
+#   2. Lets scripts/catalogue_gaps.py list the models the site does NOT carry
+#      yet, so you can see what to add to data/seed_queries.txt.
+#
+# Columns:
+#   brand  the brand as the site shows it. Vokey and Scotty Cameron count as
+#          Titleist, and Odyssey and Toulon as Callaway, when matching.
+#   types  one or more of driver, fairway, hybrid, irons, wedge, putter,
+#          joined with +. "irons" covers iron sets and single irons.
+#   model  the model family as golfers say it.
+#   year   the year it reached shops.
+#   for    optional. "women" or "junior" for a line made only for them.
+#   match  optional. What to look for in the site's model name, if it isn't
+#          just the model with spaces and punctuation removed. Several patterns
+#          can be given with |.
+#
+# A model name that comes back every few years (P790, T100, Apex Pro) gets one
+# line per generation. The site can only tell those apart when a seller writes
+# the year, so otherwise it shows every year it could be.
+#
+# Add a line here when a brand launches something. No API credits are spent by
+# this file: it is only used to label and check what the searches find.
+brand,types,model,year,match,for
+# ── TITLEIST ───────────────────────────────────────────────────────────────
+Titleist,driver+fairway+hybrid,TSi1,2021,
+Titleist,driver+fairway+hybrid,TSi2,2020,
+Titleist,driver+fairway+hybrid,TSi3,2020,
+Titleist,driver,TSi4,2021,
+Titleist,driver+fairway+hybrid,TSR1,2022,
+Titleist,driver+fairway+hybrid,TSR2,2022,
+Titleist,driver+fairway+hybrid,TSR3,2022,
+Titleist,driver,TSR4,2022,
+Titleist,driver+fairway+hybrid,GT1,2024,
+Titleist,driver+fairway+hybrid,GT2,2024,
+Titleist,driver+fairway+hybrid,GT3,2024,
+Titleist,driver,GT4,2024,
+Titleist,driver,GTS2,2026,
+Titleist,driver,GTS3,2026,
+Titleist,driver,GTS4,2026,
+Titleist,fairway,GTS2,2026,
+Titleist,fairway,GTS3,2026,
+Titleist,driver,GTS300 Mini,2026,gts300
+Titleist,irons,T100,2019,
+Titleist,irons,T100,2021,
+Titleist,irons,T100,2023,
+Titleist,irons,T100,2025,
+Titleist,irons,T100S,2021,
+Titleist,irons,T200,2019,
+Titleist,irons,T200,2021,
+Titleist,irons,T200,2023,
+Titleist,irons,T300,2021,
+Titleist,irons,T400,2020,
+Titleist,irons,T150,2023,
+Titleist,irons,T150,2025,
+Titleist,irons,T350,2023,
+Titleist,irons,T350,2025,
+Titleist,irons,T250,2025,
+Titleist,irons,U505,2021,
+Titleist,irons,U510,2021,
+Titleist,irons,U505,2023,
+Titleist,irons,T200U,2023,t200u|t200utility
+Titleist,irons,T250U,2025,
+Titleist,irons,620 CB,2022,
+Titleist,irons,620 MB,2022,
+Titleist,wedge,Vokey SM8,2020,sm8
+Titleist,wedge,Vokey SM9,2022,sm9
+Titleist,wedge,Vokey SM10,2024,sm10
+Titleist,wedge,Vokey SM11,2026,sm11
+Scotty Cameron,putter,Special Select,2020,specialselect
+Scotty Cameron,putter,Phantom X,2022,phantomx|phantom5.5|phantom7.5|phantom9.5|phantom11.5|phantom12.5
+Scotty Cameron,putter,Super Select,2023,superselect
+Scotty Cameron,putter,Phantom,2024,phantom5|phantom7|phantom9|phantom11|phantom
+Scotty Cameron,putter,Studio Style,2025,studiostyle
+Scotty Cameron,putter,Phantom 3.2,2026,phantom3.2|phantom32
+Scotty Cameron,putter,Phantom,2026,phantom5|phantom7|phantom9|phantom11|phantom
+Scotty Cameron,putter,Phantom 12,2026,phantom12
+Scotty Cameron,putter,Phantom 5 OC,2026,phantom5oc
+# ── TAYLORMADE ─────────────────────────────────────────────────────────────
+TaylorMade,driver+fairway,SIM,2020,sim
+TaylorMade,driver+fairway+hybrid+irons,SIM Max,2020,simmax
+TaylorMade,driver+fairway+hybrid+irons,SIM2,2021,sim2
+TaylorMade,driver+fairway+hybrid+irons,SIM2 Max,2021,sim2max
+TaylorMade,driver+fairway+hybrid+irons,Stealth,2022,stealth
+TaylorMade,driver+fairway+hybrid,Stealth Plus,2022,stealthplus
+TaylorMade,driver+fairway+hybrid,Stealth 2,2023,stealth2
+TaylorMade,driver+fairway+hybrid,Stealth 2 Plus,2023,stealth2plus
+TaylorMade,driver+fairway+hybrid,Qi10,2024,
+TaylorMade,driver+fairway+hybrid,Qi35,2025,
+TaylorMade,driver+fairway+hybrid,Qi4D,2026,
+TaylorMade,driver,BRNR Mini,2023,brnr
+TaylorMade,driver+fairway+hybrid,Kalea Premier,2023,kaleapremier,women
+TaylorMade,driver+fairway+hybrid,Kalea Gold,2025,kaleagold,women
+TaylorMade,irons,P790,2019,
+TaylorMade,irons,P790,2021,
+TaylorMade,irons,P790,2023,
+TaylorMade,irons,P790,2025,
+TaylorMade,irons,P770,2020,
+TaylorMade,irons,P770,2023,
+TaylorMade,irons,P7MB,2020,
+TaylorMade,irons,P7MB,2023,
+TaylorMade,irons,P7MC,2020,
+TaylorMade,irons,P7MC,2023,
+TaylorMade,irons,P7CB,2024,
+TaylorMade,irons,P8CB,2025,
+TaylorMade,irons,P7TW,2021,
+TaylorMade,irons,P-DHY / P-UDI,2021,pdhy|pudi
+TaylorMade,irons,Qi,2024,qi
+TaylorMade,irons,Qi HL,2024,qihl
+TaylorMade,irons,Qi Max,2026,qimax
+TaylorMade,wedge,Milled Grind 3,2021,milledgrind3|mg3
+TaylorMade,wedge,Hi-Toe 3,2022,hitoe3
+TaylorMade,wedge,Milled Grind 4,2023,milledgrind4|mg4
+TaylorMade,wedge,Hi-Toe 4,2024,hitoe4
+TaylorMade,wedge,Milled Grind 5,2025,milledgrind5|mg5
+TaylorMade,wedge,Hi-Toe 5,2026,hitoe5|myhitoe5
+TaylorMade,putter,Spider EX,2021,spiderex
+TaylorMade,putter,Spider GT,2022,spidergt
+TaylorMade,putter,Spider Tour,2023,spidertour
+TaylorMade,putter,Spider GTX,2023,spidergtx
+TaylorMade,putter,TP Hydro Blast,2021,hydroblast|tphydro
+TaylorMade,putter,TP Black,2024,tpblack
+TaylorMade,putter,TP Reserve,2023,tpreserve
+TaylorMade,putter,Spider ZT,2025,spiderzt|myspiderzt
+TaylorMade,putter,Spider ZT Max,2026,spiderztmax
+TaylorMade,putter,Spider Tour Torched,2026,spidertourtorched|torched
+# ── CALLAWAY ───────────────────────────────────────────────────────────────
+Callaway,driver+fairway+hybrid+irons,Mavrik,2020,mavrik
+Callaway,driver+fairway+hybrid,Epic Speed / Max,2021,epicspeed|epicmax
+Callaway,driver+fairway+hybrid+irons,Big Bertha B21,2021,bigberthab21|b21
+Callaway,driver+fairway+hybrid+irons,Rogue ST,2022,roguest
+Callaway,driver+fairway+hybrid+irons,Paradym,2023,paradym
+Callaway,driver+fairway+hybrid,Paradym X,2023,paradymx
+Callaway,driver+fairway+hybrid,Big Bertha,2023,bigbertha
+Callaway,driver+fairway+hybrid,Big Bertha Reva,2023,bigberthareva|reva,women
+Callaway,driver+fairway+hybrid+irons,Paradym Ai Smoke,2024,paradymaismoke|aismoke
+Callaway,driver+fairway+hybrid+irons,Elyte,2025,elyte
+Callaway,driver+fairway+hybrid+irons,Quantum,2026,quantum
+Callaway,driver,Quantum Mini,2026,quantummini
+Callaway,irons,Apex 21,2021,apex21|apex
+Callaway,irons,Apex Pro 21,2021,apexpro21|apexpro
+Callaway,irons,Apex DCB 21,2021,apexdcb
+Callaway,irons,Apex MB 21,2021,apexmb21|apexmb
+Callaway,irons,Apex TCB,2021,apextcb
+Callaway,irons,Apex Ai150,2024,apexai150|ai150
+Callaway,irons,Apex Ai200,2024,apexai200|ai200
+Callaway,irons,Apex Ai300,2024,apexai300|ai300
+Callaway,irons,Apex CB 24,2024,apexcb
+Callaway,irons,Apex MB 24,2024,apexmb24|apexmb
+Callaway,irons,Apex Ti Fusion,2025,apextifusion
+Callaway,irons,X Forged,2026,xforged
+Callaway,fairway+hybrid,Apex UW / Apex hybrid,2021,apexuw|apexutility|apex
+Callaway,fairway,Apex UW,2024,apexuw|apexutility
+Callaway,wedge,Mack Daddy CB,2021,mackdaddycb|cb
+Callaway,wedge,Jaws Raw,2022,jawsraw
+Callaway,wedge,Jaws Full Toe,2022,jawsfulltoe|fulltoe
+Callaway,wedge,Opus,2024,opus
+Callaway,wedge,Opus SP,2025,opussp
+Callaway,wedge,X Forged,2026,xforged
+Callaway,wedge,Full Toe SP,2026,fulltoesp
+Odyssey,putter,White Hot OG,2021,whitehotog
+Odyssey,putter,Tri-Hot 5K,2022,trihot
+Odyssey,putter,White Hot Versa,2023,whitehotversa|versa
+Odyssey,putter,Tri-Beam,2023,tribeam
+Odyssey,putter,Ai-One,2023,aione
+Odyssey,putter,Ai-One Milled,2023,aionemilled
+Odyssey,putter,Ai-One Square 2 Square,2025,aionesquare2|square2square
+Odyssey,putter,Ai-Dual,2026,aidual
+Odyssey,putter,Damascus Milled,2026,damascus
+Odyssey,putter,TRTL,2026,trtl
+# ── PING ───────────────────────────────────────────────────────────────────
+PING,driver+fairway+hybrid+irons,G425,2021,
+PING,driver+fairway+hybrid+irons,G430,2023,
+PING,driver,G430 10K,2024,g43010k
+PING,driver+fairway+hybrid+irons,G440,2025,
+PING,driver,G440 K,2026,g440k
+PING,driver+fairway+hybrid+irons,G Le3,2021,gle3,women
+PING,driver+fairway+hybrid+irons,G Le4,2024,gle4,women
+PING,irons,G710,2020,
+PING,irons,G730,2024,
+PING,irons,G740,2026,
+PING,irons,i59,2021,
+PING,irons,i525,2022,
+PING,irons,i230,2022,
+PING,irons,i530,2024,
+PING,irons,i240,2025,
+PING,irons,i540,2026,
+PING,irons,Blueprint T / S,2022,blueprint
+PING,wedge,Glide Forged Pro,2020,glideforgedpro|glideforged
+PING,wedge,Glide 4.0,2021,glide4
+PING,wedge,s159,2024,
+PING,wedge,s259,2026,
+PING,putter,PING 2021 putters,2021,tomcat14|fetch|kushin4|anser|harwood|tyne4|dsd
+PING,putter,PLD Milled,2020,pld
+PING,putter,PING 2023 putters,2023,primetyne|tyne|oslo|ds72|tomcat|anser2d
+PING,putter,Scottsdale,2025,scottsdale
+PING,putter,Scottsdale TEC,2026,scottsdaletec
+# ── COBRA ──────────────────────────────────────────────────────────────────
+Cobra,driver+fairway+hybrid+irons,Speedzone,2020,speedzone|kingspeedzone
+Cobra,driver+fairway+hybrid+irons,Radspeed,2021,radspeed|kingradspeed
+Cobra,driver+fairway+hybrid+irons,LTDx,2022,ltdx|kingltdx
+Cobra,driver+fairway+hybrid+irons,Aerojet,2023,aerojet
+Cobra,driver+fairway+hybrid+irons,Darkspeed,2024,darkspeed
+Cobra,driver+fairway+hybrid+irons,DS-Adapt,2025,dsadapt
+Cobra,driver+fairway+hybrid,OPTM,2026,optm
+Cobra,driver+fairway+hybrid+irons,Air-X,2021,airx|air
+Cobra,driver,King Tec Mini,2026,kingtecmini|tecmini
+Cobra,hybrid+irons,King Tec,2022,kingtec
+Cobra,irons,King Forged Tec,2022,kingforgedtec|forgedtec
+Cobra,irons,King Tour,2023,kingtour
+Cobra,irons,King MIM Tour,2021,kingmimtour
+Cobra,irons,King 3DP / 3DP Tour,2024,3dp|3dptour
+Cobra,irons,3DP MB,2026,3dpmb
+Cobra,irons,King / King Max,2026,kingmax|king
+Cobra,wedge,King MIM,2021,kingmim
+Cobra,wedge,King Snakebite,2023,kingsnakebite|snakebite
+Cobra,putter,King Vintage,2021,kingvintage|vintage
+Cobra,putter,King 3D Printed,2022,3dprinted|3dptour|agera|supernova|grandsport
+Cobra,putter,Limit3D,2024,limit3d
+# ── MIZUNO ─────────────────────────────────────────────────────────────────
+Mizuno,driver+fairway,ST200,2020,
+Mizuno,driver+fairway,ST-Z / ST-X,2021,stz|stx
+Mizuno,driver+fairway,ST-Z 220 / ST-X 220 / ST-G 220,2022,stz220|stx220|stg220|st220
+Mizuno,driver+fairway,ST-Z 230 / ST-X 230,2023,stz230|stx230|st230
+Mizuno,driver+fairway,ST-Max 230,2024,stmax230|stmax
+Mizuno,driver+fairway,ST-G,2024,stg
+Mizuno,driver+fairway+hybrid,JPX One,2026,jpxone
+Mizuno,irons,JPX921,2020,jpx921
+Mizuno,irons,JPX923,2022,jpx923|hotmetalpro923|jpxhotmetalpro923
+Mizuno,irons,JPX925,2024,jpx925
+Mizuno,irons,MP-20,2020,mp20
+Mizuno,irons,Pro 221 / 223 / 225,2021,pro221|pro223|pro225
+Mizuno,irons,Pro 241 / 243 / 245,2023,pro241|pro243|pro245
+Mizuno,irons,Pro Fli-Hi,2023,profli|flihi
+Mizuno,irons,Pro M-13 / M-15,2026,prom13|prom15
+Mizuno,irons,Pro S-1 / S-3,2025,pros1|pros3
+Mizuno,irons,MX Forged,2026,mxforged
+Mizuno,wedge,T20,2020,
+Mizuno,wedge,T22,2022,
+Mizuno,wedge,T24,2024,
+Mizuno,wedge,Pro T-1 / T-3,2025,prot1|prot3
+Mizuno,putter,M.Craft,2021,mcraft
+Mizuno,putter,M.Craft OMOI,2023,mcraftomoi
+Mizuno,putter,M.Craft city series,2025,mcrafttokyo|mcraftkyoto|mcraftosaka|mcraftnagoya
+# ── SRIXON / CLEVELAND ─────────────────────────────────────────────────────
+Srixon,driver,ZX5 / ZX7,2020,zx5|zx7
+Srixon,fairway+hybrid,ZX,2020,zx
+Srixon,driver,ZX5 / ZX7 Mk II,2023,zx5mkii|zx7mkii|zx5mk2|zx7mk2|zx5lsmkii
+Srixon,fairway+hybrid,ZX Mk II,2023,zxmkii|zxmk2
+Srixon,driver+fairway+hybrid,ZXi,2024,zxi
+Srixon,driver+fairway+hybrid,ZXi RKT,2026,zxirkt
+Srixon,irons,ZX4 / ZX5 / ZX7,2020,zx4|zx5|zx7
+Srixon,irons,ZX Utility,2020,zxu|zxutility
+Srixon,irons,ZX4 / ZX5 / ZX7 Mk II,2022,zx4mkii|zx5mkii|zx7mkii|zx4mk2|zx5mk2|zx7mk2
+Srixon,irons,ZXi4 / ZXi5 / ZXi7,2024,zxi4|zxi5|zxi7
+Srixon,irons,ZXiU,2024,zxiu
+Srixon,irons,ZXiR,2026,zxir
+Srixon,irons,ZXi5 / ZXi7 (2nd gen),2026,zxi5|zxi7
+Srixon,irons,ZXi5+,2026,zxi5+
+Cleveland,driver+fairway+hybrid+irons,Launcher XL,2022,launcherxl
+Cleveland,driver+fairway+hybrid+irons,Launcher XL2,2024,launcherxl2
+Cleveland,irons,Launcher XL Halo,2022,launcherxlhalo|halo
+Cleveland,irons,Launcher UHX,2020,launcheruhx|uhx
+Cleveland,irons,Launcher HB Turbo,2020,launcherhb|hbturbo
+Cleveland,wedge,RTX ZipCore,2020,rtxzipcore
+Cleveland,wedge,CBX ZipCore,2020,cbxzipcore
+Cleveland,wedge,Smart Sole 4,2020,smartsole4
+Cleveland,wedge,RTX Full Face,2021,rtxfullface
+Cleveland,wedge,CBX 4 ZipCore,2022,cbx4
+Cleveland,wedge,RTX 6 ZipCore,2022,rtx6
+Cleveland,wedge,CVX 2 ZipCore,2023,cvx2
+Cleveland,wedge,Smart Sole Full Face,2024,smartsolefullface
+Cleveland,wedge,RTZ,2025,rtz
+Cleveland,wedge,CBZ,2025,cbz
+Cleveland,wedge,RTZ 2,2026,rtz2
+Cleveland,wedge,RT i-Forged,2026,rtiforged
+Cleveland,putter,Frontline,2020,frontline
+Cleveland,putter,HB Soft Milled,2021,hbsoftmilled
+Cleveland,putter,Frontline Elite,2023,frontlineelite
+Cleveland,putter,HB Soft 2,2023,hbsoft2
+# ── THE REST ───────────────────────────────────────────────────────────────
+Wilson,driver+fairway+hybrid+irons,Launch Pad,2020,launchpad
+Wilson,driver+fairway+hybrid+irons,D9,2021,
+Wilson,irons,Launch Pad 2,2022,launchpad2
+Wilson,driver+fairway+hybrid+irons,Dynapower,2023,dynapower
+Wilson,driver+fairway+hybrid+irons,DynaPWR,2025,dynapwr
+Wilson,irons,Staff Model CB / MB,2020,staffmodel|cb|mb|blade
+Wilson,irons,Staff Model CB / Blade,2024,staffmodel|cb|mb|blade
+Wilson,irons,Staff Model RB Utility,2022,staffmodelrb|staffmodelutility|rbutility|rb
+Wilson,wedge,Staff Model Hi-Toe,2021,staffmodelhitoe
+Wilson,wedge,Staff Model ZM,2022,staffmodelzm|zm
+Tour Edge,driver+fairway+hybrid+irons,Exotics x21 (C721 / E721),2021,exoticsc721|exoticse721|c721|e721|721|pro721|x721
+Tour Edge,driver+fairway+hybrid+irons,Exotics x22 (C722 / E722),2022,exoticsc722|exoticse722|c722|e722|722|pro722|x722
+Tour Edge,driver+fairway+hybrid+irons,Exotics x23 (C723 / E723),2023,exoticsc723|exoticse723|c723|e723|723|pro723|x723
+Tour Edge,driver+fairway+hybrid+irons,Exotics x24 (C724 / E724),2024,exoticsc724|exoticse724|c724|e724|724|pro724|x724
+Tour Edge,driver+fairway+hybrid+irons,Exotics x25 (C725 / E725),2025,exoticsc725|exoticse725|c725|e725|725|pro725|x725
+Tour Edge,driver+fairway+hybrid+irons,Hot Launch x21 (C521 / E521),2021,hotlaunchc521|hotlaunche521|c521|e521|521|pro521|x521
+Tour Edge,driver+fairway+hybrid+irons,Hot Launch x22 (C522 / E522),2022,hotlaunchc522|hotlaunche522|c522|e522|522|pro522|x522
+Tour Edge,driver+fairway+hybrid+irons,Hot Launch x23 (C523 / E523),2023,hotlaunchc523|hotlaunche523|c523|e523|523|pro523|x523
+Tour Edge,driver+fairway+hybrid+irons,Hot Launch x24 (C524 / E524),2024,hotlaunchc524|hotlaunche524|c524|e524|524|pro524|x524
+Tour Edge,driver+fairway+hybrid+irons,Hot Launch x25 (C525 / E525 / X525),2025,hotlaunchc525|hotlaunche525|hotlaunchx525|c525|e525|x525|525|pro525|x525
+Tour Edge,driver+fairway+hybrid+irons,Hot Launch Max,2026,hotlaunchmax
+Tour Edge,driver+fairway+hybrid+irons,Exotics Max,2026,exoticsmax
+PXG,driver+fairway+hybrid,0311 Gen5,2021,0311gen5|gen5
+PXG,driver+fairway+hybrid,0211 (2021),2021,0211
+PXG,driver+fairway+hybrid,0311 Gen6,2023,0311gen6|gen6
+PXG,driver+fairway+hybrid,Black Ops,2024,blackops
+PXG,driver+fairway+hybrid,Lightning,2025,lightning
+PXG,driver,Secret Weapon Mini,2025,secretweapon
+PXG,irons,0311 Gen4,2021,0311gen4|gen4
+PXG,irons,0311 Gen5,2022,0311gen5|gen5
+PXG,irons,0311 Gen6,2023,0311gen6|gen6
+PXG,irons,0311 Gen7,2024,0311gen7|gen7
+PXG,irons,Black Ops,2024,blackops
+PXG,irons,0311 Gen8,2026,0311gen8|gen8
+PXG,wedge,Sugar Daddy III,2024,sugardaddy
+PXG,putter,Battle Ready,2021,battleready
+PXG,putter,Battle Ready II,2023,battlereadyii|battleready2
+PXG,putter,Allan / Torpedo ZT,2026,torpedo|allan
+L.A.B. Golf,putter,DF 2.1,2020,df2.1|df21
+L.A.B. Golf,putter,Mezz.1,2021,mezz.1|mezz1
+L.A.B. Golf,putter,Mezz.1 Max,2022,mezz.1max|mezz1max
+L.A.B. Golf,putter,DF3,2023,df3
+L.A.B. Golf,putter,Link.1,2023,link.1|link1
+L.A.B. Golf,putter,OZ.1 / OZ.1i,2024,oz.1|oz1
+L.A.B. Golf,putter,Mezz.2i,2025,mezz.2|mezz2
+L.A.B. Golf,putter,DF3i,2026,df3i
+L.A.B. Golf,putter,Link.2.1 / 2.2,2026,link2.1|link2.2|link21|link22
+L.A.B. Golf,putter,VZN.1i,2026,vzn
+Bettinardi,putter,Antidote,2023,antidote
+Evnroll,putter,EZPZ,2026,ezpz
+XXIO,driver+fairway+hybrid+irons,XXIO 11,2020,xxio11|11
+XXIO,driver+fairway+hybrid+irons,XXIO 12,2022,xxio12|12
+XXIO,driver+fairway+hybrid+irons,XXIO 13,2024,xxio13|13

@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app import db  # noqa: E402
 from app import fx  # noqa: E402
+from app import catalogue  # noqa: E402
 
 SIZE_WARN_MB = 2.0
 
@@ -92,7 +93,7 @@ TYPE_LABELS = {
 YEAR_IS_PART_OF_THE_CLUB = {"iron_set", "single_iron"}
 
 
-def variant_label(p) -> str:
+def variant_label(p, audience: str | None = None) -> str:
     """
     What makes this variant different from its siblings: "4-PW, Stiff, RH".
 
@@ -113,13 +114,21 @@ def variant_label(p) -> str:
         spec.append(FLEX_WORDS.get(p["flex"], p["flex"]))
     if p["dexterity"]:
         spec.append(p["dexterity"])
+    # "Ladies" flex already says it; otherwise name a women's version outright.
+    if audience == "women" and p["flex"] != "L":
+        spec.append("Women's")
     return ", ".join(spec)
 
 
 def club_key(v: dict) -> tuple:
-    """The club a variant belongs to — everything except the fitting specs."""
+    """
+    The club a variant belongs to — everything except the fitting specs.
+
+    The model is the cleaned one: "ZX5 Evenflow Riptide 60" and "ZX5" are the
+    same driver with a shaft named in one title, so they group as one club.
+    """
     year = v["year"] if v["type"] in YEAR_IS_PART_OF_THE_CLUB else None
-    return (v["brand"], v["type"], (v["model"] or "").strip(), year)
+    return (v["brand"], v["type"], catalogue.clean_model(v["model"]), year)
 
 
 # How golf brands actually write their model names. str.title() turned
@@ -173,7 +182,7 @@ def club_name(v: dict) -> str:
     it four generations of P790 all rendered as the same title and the site
     looked like it was showing the same club four times.
     """
-    bits = [v["brand"] or "", model_title(v["model"] or "")]
+    bits = [v["brand"] or "", model_title(catalogue.clean_model(v["model"]))]
     if v["type"] in TYPE_LABELS:
         bits.append(TYPE_LABELS[v["type"]])
     name = " ".join(b for b in bits if b).strip() or "Unknown club"
@@ -223,6 +232,7 @@ def group_into_clubs(variants: list[dict]) -> list[dict]:
         deepest = max(vs, key=lambda v: v["spread"])
 
         new_from = [v["new_from"] for v in vs if v["new_from"] is not None]
+        label = release_label(key, vs)
         used_from = [v["used_from"] for v in vs if v["used_from"] is not None]
 
         clubs.append({
@@ -230,8 +240,18 @@ def group_into_clubs(variants: list[dict]) -> list[dict]:
             "name": club_name(vs[0]),
             "brand": vs[0]["brand"],
             "type": vs[0]["type"],
-            "model": vs[0]["model"],
+            "model": key[2],
             "year": key[3],
+            # From data/club_models.csv. release_year is null when the name
+            # was used for several generations and no seller said which;
+            # release_years then lists every year it could be.
+            "family": label["family"],
+            "release_year": label["year"],
+            "release_years": label["years"],
+            # "women" or "junior" when the club is made for them; has_womens
+            # when a women's version is among the fittings.
+            "audience": label["audience"],
+            "has_womens": label["has_womens"],
             "image": next((v["image"] for v in vs if v["image"]), None),
             "currency": vs[0]["currency"],
             # Distinct sellers across the whole club. This is the number the
@@ -255,6 +275,52 @@ def group_into_clubs(variants: list[dict]) -> list[dict]:
 
     clubs.sort(key=lambda c: c["spread"], reverse=True)
     return clubs
+
+
+def release_label(key: tuple, vs: list[dict]) -> dict:
+    """Family, release year and who it is for, for one club."""
+    brand, club_type, model, key_year = key
+    title_years: set[int] = set()
+    for v in vs:
+        title_years |= set(v.get("title_years") or [])
+        if v.get("year"):
+            title_years.add(v["year"])
+    if key_year:
+        title_years = {key_year}
+    ident = catalogue.identify(brand, club_type, model, title_years)
+
+    said_women = [v for v in vs if v.get("audience") == "women"]
+    juniors = [v for v in vs if v.get("audience") == "junior"]
+    audience = ident.audience if ident else None
+    if len(juniors) * 2 >= len(vs):
+        audience = "junior"
+    elif not audience and len(said_women) == len(vs):
+        audience = "women"
+    # Ladies flex alone does not make a club a women's model, but it does mean
+    # there is a version for women to buy.
+    has_womens = bool(said_women) or audience == "women" or \
+        any(v.get("flex") == "L" for v in vs)
+
+    year, years = (ident.year, ident.years) if ident else (None, [])
+    # Iron sets carry the seller's year in their name ("P790 Irons (2023)"),
+    # so the label has to agree with it.
+    # Not a year ahead, though: shops sell autumn launches as next year's
+    # model ("ZXi5 '27"), and the list knows when it really came out.
+    this_year = datetime.now(timezone.utc).year
+    if key_year and key_year not in years and (not years or key_year <= this_year):
+        year, years = key_year, [key_year]
+    # A year the seller wrote is better than nothing when the club is not on
+    # the reference list yet.
+    if not years and len(title_years) == 1:
+        year = next(iter(title_years))
+        years = [year]
+    return {
+        "family": ident.family if ident else None,
+        "year": year,
+        "years": years,
+        "audience": audience,
+        "has_womens": has_womens,
+    }
 
 
 def median(values: list[float]) -> float:
@@ -385,6 +451,12 @@ def build(conn: sqlite3.Connection, min_offers: int, include_used: bool) -> dict
           FROM products ORDER BY display_name
     """).fetchall()
 
+    # Seller titles say things the parsed fields drop: "Women's", "Junior",
+    # "2023". Read once, grouped by product.
+    titles: dict[int, list[str]] = {}
+    for t in conn.execute("SELECT product_id, title FROM offers"):
+        titles.setdefault(t["product_id"], []).append(t["title"] or "")
+
     for p in rows:
         sql = """
             SELECT retailer, source, condition, grade, price, shipping,
@@ -467,9 +539,11 @@ def build(conn: sqlite3.Connection, min_offers: int, include_used: bool) -> dict
             "length": p["length"],
             "year": p["year"],
             "image": p["image_url"],
+            "audience": catalogue.audience(titles.get(p["id"], [])),
+            "title_years": sorted(catalogue.years_in(titles.get(p["id"], []))),
             # What distinguishes this variant from its siblings, e.g.
             # "10.5°, Regular, RH". Empty when no seller stated a spec.
-            "label": variant_label(p),
+            "label": variant_label(p, catalogue.audience(titles.get(p["id"], []))),
             # The currency the headline figures are quoted in. Comparable
             # offers share one by construction, so the first is the group's.
             "currency": comparable[0]["currency"],

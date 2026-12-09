@@ -379,6 +379,16 @@ BAG_SVG = ('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" '
            '<path d="M9.5 7V4.5h5V7"/></svg>')
 
 
+def year_text(club: dict) -> str:
+    """'2024 model', or '2023 or 2025 model' when sellers never said which."""
+    ys = club.get("release_years") or ([club["release_year"]] if club.get("release_year") else [])
+    if not ys:
+        return ""
+    if len(ys) == 1:
+        return f"{ys[0]} model"
+    return ", ".join(str(y) for y in ys[:-1]) + f" or {ys[-1]} model"
+
+
 def render(club: dict, slug: str, generated: str, neighbours: list[tuple],
            fx: dict | None = None) -> str:
     offers = live_offers(club)
@@ -485,6 +495,8 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple],
     seller_count = club.get("sellers") or len({o.get("retailer") for o in offers})
     facts = " · ".join(filter(None, [
         type_label,
+        year_text(club),
+        {"women": "Women’s", "junior": "Junior"}.get(club.get("audience") or ""),
         f"{seller_count} seller" + ("" if seller_count == 1 else "s"),
         f"{len(offers)} listing" + ("" if len(offers) == 1 else "s"),
         checked,
