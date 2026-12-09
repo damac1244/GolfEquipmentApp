@@ -379,6 +379,60 @@ BAG_SVG = ('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" '
            '<path d="M9.5 7V4.5h5V7"/></svg>')
 
 
+def alert_box(club: dict, cheapest: dict | None) -> str:
+    """The "email me when the price drops" box. Hidden in the HTML: alerts.js
+    shows it only once the alerts service answers, so the page never offers
+    a form that can't work."""
+    if not cheapest or not cheapest.get("total"):
+        return ""
+    return (
+        '<section class="alertbox" id="alertbox" hidden aria-labelledby="alerthead">'
+        '<h2 id="alerthead">Watch this price</h2>'
+        '<p class="alerttext">We\'ll email you when the best price drops below '
+        '<b id="alertprice">' + esc(money(cheapest["total"], club.get("currency") or "USD"))
+        + '</b>. One email to confirm, then only when it drops.</p>'
+        '<form id="alertform" class="alertform" novalidate>'
+        '<label class="sr" for="alertemail">Email address</label>'
+        '<input id="alertemail" name="email" type="email" required autocomplete="email" '
+        'inputmode="email" placeholder="you@example.com">'
+        '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+        '<button type="submit">Email me</button>'
+        '</form>'
+        '<p class="alertmsg" id="alertmsg" role="status" aria-live="polite"></p>'
+        '<p class="alertfine">Used only for this alert. Stop it from any email. '
+        '<a href="/privacy#alerts">Privacy</a></p>'
+        '</section>'
+    )
+
+
+def write_alerts_feed(clubs_dir: Path, slugs: list[tuple], payload: dict) -> int:
+    """A small price file for the price-alert service: each club's page slug,
+    name and today's best delivered price, plus the exchange rates. Keyed by
+    slug rather than database id, because the database sits in a best-effort
+    cache and ids would be reissued to other clubs if it were ever rebuilt.
+
+    The service runs on Cloudflare's free plan, which allows about 10 ms of
+    work per run, too little to read the full prices.json. It lives inside
+    clubs/ so the daily refresh commits it with the pages, with no change to
+    the workflow file."""
+    rows = {}
+    for club, slug in slugs:
+        offers = live_offers(club)
+        if offers and offers[0].get("total"):
+            rows[slug] = [slug, club.get("name") or slug,
+                                     round(float(offers[0]["total"]), 2)]
+    fx = payload.get("fx") or {}
+    feed = {
+        "generated_at": payload.get("generated_at", ""),
+        "currency": "USD",
+        "rates": fx.get("rates") if fx.get("base") == "USD" else {},
+        "clubs": rows,
+    }
+    (clubs_dir / "alerts-feed.json").write_text(
+        json.dumps(feed, separators=(",", ":")), encoding="utf-8")
+    return len(rows)
+
+
 def render(club: dict, slug: str, generated: str, neighbours: list[tuple],
            fx: dict | None = None) -> str:
     offers = live_offers(club)
@@ -544,6 +598,7 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple],
 {structured_data(club, offers, url)}
 <script src="/fx.js" defer></script>
 <script src="/club.js" defer></script>
+<script src="/alerts.js" defer></script>
 </head>
 <body{data_attrs}>
 <header class="masthead">
@@ -579,6 +634,8 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple],
 {price_block}
 
 {price_check(club, offers, currency)}
+
+{alert_box(club, cheapest)}
 
 <h2>Every price we found <span class="count" id="rowcount"></span></h2>
 {table}
@@ -738,6 +795,7 @@ def main() -> None:
         written.append((slug, club.get("name") or slug, club.get("type")))
 
     write_index(clubs_dir, written, today)
+    watched = write_alerts_feed(clubs_dir, slugs, payload)
     write_sitemap(out_dir, [s for s, _, _ in written], today)
 
     # Write each club's slug back into the price file, so the homepage links to
@@ -753,6 +811,7 @@ def main() -> None:
     print(f"{len(written)} club pages -> {clubs_dir}")
     print(f"sitemap: {len(written) + 4} urls -> {out_dir / 'sitemap.xml'}")
     print(f"index:   {clubs_dir / 'index.html'}")
+    print(f"alerts:  {watched} clubs -> {clubs_dir / 'alerts-feed.json'}")
 
 
 if __name__ == "__main__":

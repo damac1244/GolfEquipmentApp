@@ -190,3 +190,23 @@ tr[hidden]{display:none!important}
 .curbar .curnote{color:var(--n700)}
 .orig{display:block;font-size:12px;color:var(--n700);white-space:nowrap}
 #bestorig{font-weight:600}
+
+/* Watch this price (alerts.js shows it once the alerts service is on) */
+.alertbox{margin-top:22px;padding:16px 18px;border-radius:12px;border:2px dashed var(--green-2);background:var(--color-surface)}
+.alertbox h2{margin:0;font:700 22px var(--display)}
+.alerttext{margin:4px 0 10px;color:var(--n800)}
+.alertform{display:flex;flex-wrap:wrap;gap:8px}
+.alertform input[type=email]{flex:1 1 220px;min-height:48px;padding:0 14px;font:400 17px var(--font);
+  border:2px solid var(--n400);border-radius:8px;background:#fff;color:inherit}
+.alertform input[type=email]:focus{outline:none;border-color:var(--green-2)}
+.alertform button{min-height:48px;padding:0 22px;border:0;border-radius:8px;background:var(--green);color:#fff;
+  font:700 18px var(--display);cursor:pointer}
+.alertform button:hover{background:var(--green-2)}
+.alertform button:disabled{opacity:.6;cursor:wait}
+.alertform .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.alertmsg{margin:8px 0 0;font-weight:600;min-height:0}
+.alertmsg:empty{display:none}
+.alertmsg.good{color:var(--green-2)}
+.alertmsg.bad{color:#a3261b}
+.alertfine{margin:8px 0 0;font-size:13px;color:var(--n600)}
+.alertfine a{color:inherit}

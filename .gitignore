@@ -7,3 +7,5 @@ data/golf.db-wal
 data/golf.db-shm
 .pytest_cache/
 direct-links-sample.json
+alerts/node_modules/
+alerts/.wrangler/

@@ -1,0 +1,44 @@
+# The Bag Drop price-drop alerts. Setup steps are in README.md next to this file.
+name = "bagdrop-alerts"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# The Worker answers only under /api/alerts on the live site. Everything else
+# on thebagdropgolf.com is still served by Cloudflare Pages as before.
+routes = [
+  { pattern = "thebagdropgolf.com/api/alerts*", zone_name = "thebagdropgolf.com" },
+]
+workers_dev = false
+
+# Check prices every 3 hours. The website's daily refresh starts at a different
+# time most days, so this just looks for a new price file each time and does
+# nothing (one tiny read) when there isn't one.
+[triggers]
+crons = ["23 */3 * * *"]
+
+# Where the alerts are kept. No ID needed: the first deploy creates the
+# storage automatically and later deploys keep using it.
+[[kv_namespaces]]
+binding = "ALERTS"
+
+# A per-visitor limit on sign-ups (5 a minute), so a script can't hammer the form.
+[[ratelimits]]
+name = "SIGNUP_LIMIT"
+namespace_id = "4471"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+[vars]
+SITE_URL = "https://thebagdropgolf.com"
+FROM_EMAIL = "The Bag Drop <alerts@thebagdropgolf.com>"
+# Canada's anti-spam law (CASL) wants a postal address in emails like these.
+# A PO box is fine. Fill it in before turning alerts on.
+MAILING_ADDRESS = ""
+MAX_EMAILS_PER_RUN = "80"
+
+# The Resend key is a secret, not a setting: add it in the Cloudflare dashboard
+# (Worker → Settings → Variables and Secrets → Add → Secret, name RESEND_API_KEY).
+
+[observability]
+enabled = true
