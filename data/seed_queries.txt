@@ -5,8 +5,8 @@
 # refresh (cached for 24h). A club with no line here can never appear on the
 # site, however many sellers are listing it.
 #
-# THIS FILE IS YOUR BILL. Serper bills 2 credits per request, so 90 lines is
-# 180 credits a day, roughly 5,400 a month. Check your plan before adding a
+# THIS FILE IS YOUR BILL. Serper bills 2 credits per request, so 112 lines is
+# 224 credits a day, roughly 6,700 a month. Check your plan before adding a
 # section.
 #
 # ── WHY THIS FILE WAS REWRITTEN (December 2026) ────────────────────────────
@@ -139,6 +139,33 @@ LAB Golf putters
 Evnroll putters
 Toulon putters
 Honma irons
+
+# ══ 2020–2026 GAPS (added December 2026) ═══════════════════════════════════
+# Found by scripts/catalogue_gaps.py: modern models with no listing at all.
+# 21 lines, about 1,260 credits a month. Re-run the script after a few
+# refreshes; a line whose gaps are filled and that adds little can go.
+
+Tour Edge drivers
+Tour Edge fairway woods
+Wilson drivers
+Wilson fairway woods
+Wilson hybrids
+Cleveland drivers
+Cleveland fairway woods
+Cleveland hybrids
+Cleveland irons
+XXIO drivers
+XXIO fairway woods
+XXIO hybrids
+XXIO irons
+PXG fairway woods
+PXG hybrids
+PXG wedges
+Srixon hybrids
+Mizuno hybrids
+TaylorMade hybrids
+TaylorMade putters
+Callaway wedges
 
 # ══ BALLS ══════════════════════════════════════════════════════════════════
 # Low value each, high search volume and repeat purchase.
