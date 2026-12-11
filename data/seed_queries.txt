@@ -5,8 +5,8 @@
 # refresh (cached for 24h). A club with no line here can never appear on the
 # site, however many sellers are listing it.
 #
-# THIS FILE IS YOUR BILL. Serper bills 2 credits per request, so 112 lines is
-# 224 credits a day, roughly 6,700 a month. Check your plan before adding a
+# THIS FILE IS YOUR BILL. Serper bills 2 credits per request, so 146 lines is
+# 292 credits a day, roughly 8,800 a month. Check your plan before adding a
 # section.
 #
 # ── WHY THIS FILE WAS REWRITTEN (December 2026) ────────────────────────────
@@ -140,33 +140,6 @@ Evnroll putters
 Toulon putters
 Honma irons
 
-# ══ 2020–2026 GAPS (added December 2026) ═══════════════════════════════════
-# Found by scripts/catalogue_gaps.py: modern models with no listing at all.
-# 21 lines, about 1,260 credits a month. Re-run the script after a few
-# refreshes; a line whose gaps are filled and that adds little can go.
-
-Tour Edge drivers
-Tour Edge fairway woods
-Wilson drivers
-Wilson fairway woods
-Wilson hybrids
-Cleveland drivers
-Cleveland fairway woods
-Cleveland hybrids
-Cleveland irons
-XXIO drivers
-XXIO fairway woods
-XXIO hybrids
-XXIO irons
-PXG fairway woods
-PXG hybrids
-PXG wedges
-Srixon hybrids
-Mizuno hybrids
-TaylorMade hybrids
-TaylorMade putters
-Callaway wedges
-
 # ══ BALLS ══════════════════════════════════════════════════════════════════
 # Low value each, high search volume and repeat purchase.
 
@@ -191,3 +164,78 @@ used Titleist irons
 used TaylorMade irons
 used Titleist Vokey wedges
 used Scotty Cameron putters
+
+# ══ GAPS FILLED (December 11, 2026) ════════════════════════════════════════
+# Brand and club-type pairs that had no query at all. Found by checking the
+# label sheet's 502 real listing titles against this file: Tour Edge, Wilson,
+# PXG and Srixon had whole club types the site could never show.
+
+Tour Edge drivers
+Tour Edge fairway woods
+Wilson drivers
+Wilson fairway woods
+Wilson hybrids
+PXG fairway woods
+PXG hybrids
+PXG wedges
+Srixon hybrids
+Srixon utility irons
+Titleist utility irons
+Mizuno hybrids
+Cleveland hybrids
+Cleveland CBX wedges
+Cleveland Smart Sole wedges
+
+# ══ MORE USED (December 11, 2026) ══════════════════════════════════════════
+# Older lines (Titleist TSi, TaylorMade SIM2, Ping G410 and the like) are now
+# mostly sold used. One sweep such as "Titleist drivers" returns one page,
+# almost all current models, so the older lines only reach the site through a
+# used query. Still no model names: "used Ping irons" keeps working when the
+# G450 arrives.
+
+used Titleist fairway woods
+used Titleist hybrids
+used TaylorMade fairway woods
+used TaylorMade rescue hybrids
+used TaylorMade wedges
+used TaylorMade Spider putters
+used Callaway fairway woods
+used Callaway hybrids
+used Callaway irons
+used Callaway Jaws wedges
+used Odyssey putters
+used Ping irons
+used Ping fairway woods
+used Ping hybrids
+used Ping putters
+used Cobra drivers
+used Cobra irons
+used Cobra hybrids
+used Cobra fairway woods
+used Mizuno irons
+used Mizuno drivers
+used Srixon irons
+used Srixon drivers
+used Cleveland wedges
+used PXG drivers
+used PXG irons
+used Bettinardi putters
+used Tour Edge hybrids
+used Wilson irons
+used Titleist T series irons
+
+# ══ 2020–2026 GAPS, THE REST (December 11, 2026) ═══════════════════════════
+# The rest of the 21 lines scripts/catalogue_gaps.py suggested; the others are
+# in the section above. Re-run the script after a few refreshes: a line whose
+# gaps are filled and that adds little can go.
+
+Cleveland drivers
+Cleveland fairway woods
+Cleveland irons
+XXIO drivers
+XXIO fairway woods
+XXIO hybrids
+XXIO irons
+TaylorMade hybrids
+TaylorMade putters
+Callaway wedges
