@@ -1,0 +1,80 @@
+/* The Bag Drop club finder: chat button and panel. Uses the Clubhouse
+   colours from index.html when present, with fallbacks so it also works on
+   pages that don't define them. */
+.tf-fab,.tf-panel{
+  --tf-green:var(--green,#0f3d2a);--tf-green-2:var(--green-2,#1d5b3f);
+  --tf-flag:var(--flag,#f2c230);--tf-flag-100:var(--flag-100,#fdf3cf);
+  --tf-line:var(--n300,#d6e0d9);--tf-soft:var(--color-surface,#f3f7f4);
+  --tf-ink:var(--color-text,#0e2418);--tf-mute:var(--n600,#5d6f63);
+  --tf-new:var(--new,#235e8c);--tf-used:var(--used,#9a6512);
+  --tf-display:var(--display,"Barlow Condensed","Arial Narrow",system-ui,sans-serif);
+  font-family:var(--font,"Source Sans 3",system-ui,sans-serif);
+}
+.tf-fab{
+  position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;
+  display:inline-flex;align-items:center;gap:8px;padding:12px 18px 12px 14px;
+  background:var(--tf-green);color:#fff;border:2px solid var(--tf-flag);border-radius:999px;
+  font:700 18px/1 var(--tf-display);letter-spacing:.02em;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 6px 20px rgba(14,36,24,.28);
+}
+.tf-fab svg{color:var(--tf-flag)}
+.tf-fab:hover{background:var(--tf-green-2)}
+.tf-fab:focus-visible,.tf-panel :focus-visible{outline:3px solid var(--tf-flag);outline-offset:2px}
+.tf-open .tf-fab{display:none}
+
+.tf-panel{
+  position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:61;
+  width:min(420px,calc(100vw - 32px));height:min(640px,calc(100vh - 32px));height:min(640px,calc(100dvh - 32px));
+  display:flex;flex-direction:column;background:#fff;color:var(--tf-ink);
+  border:1px solid var(--tf-line);border-top:6px solid var(--tf-green);border-radius:6px;
+  box-shadow:0 18px 50px rgba(14,36,24,.3);overflow:hidden;
+}
+.tf-panel[hidden]{display:none}
+.tf-head{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--tf-line)}
+.tf-title{flex:1;display:flex;flex-direction:column}
+.tf-title strong{font:700 22px/1.05 var(--tf-display);text-transform:uppercase;letter-spacing:.02em;color:var(--tf-green)}
+.tf-title span{font-size:13px;color:var(--tf-mute)}
+.tf-icon{background:none;border:1px solid var(--tf-line);border-radius:4px;padding:6px 9px;font:600 13px/1 inherit;font-family:inherit;color:var(--tf-ink);cursor:pointer}
+.tf-icon:hover{background:var(--tf-soft)}
+.tf-x{font-size:20px;padding:3px 10px}
+
+.tf-log{flex:1;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.tf-msg{max-width:88%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.45}
+.tf-msg p+p{margin-top:6px}
+.tf-bot{align-self:flex-start;background:var(--tf-soft);border:1px solid var(--tf-line);border-bottom-left-radius:3px}
+.tf-me{align-self:flex-end;background:var(--tf-green);color:#fff;border-bottom-right-radius:3px}
+.tf-error{align-self:stretch;max-width:none;background:#fdeceb;border:1px solid #f0c4c0;color:#7a1d14;font-size:14px}
+
+.tf-picks{display:flex;flex-direction:column;gap:8px}
+.tf-card{display:flex;flex-direction:column;gap:4px;padding:11px 12px;border:1px solid var(--tf-line);border-left:5px solid var(--tf-flag);border-radius:4px;background:#fff;color:inherit;text-decoration:none}
+.tf-card:hover{border-color:var(--tf-green-2);border-left-color:var(--tf-flag);background:var(--tf-flag-100)}
+.tf-card-top{display:flex;justify-content:space-between;font-size:12px;color:var(--tf-mute);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.tf-name{font:700 20px/1.1 var(--tf-display);color:var(--tf-green)}
+.tf-why{font-size:14px;color:var(--tf-ink)}
+.tf-prices{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:2px}
+.tf-price{font:700 19px/1.1 var(--tf-display)}
+.tf-price small{font:600 12px/1 var(--font,system-ui);text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+.tf-new{color:var(--tf-new)}
+.tf-used{color:var(--tf-used)}
+.tf-go{font-size:13px;font-weight:700;color:var(--tf-green-2)}
+
+.tf-starters{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px 8px}
+.tf-chip{border:1px solid var(--tf-green-2);background:#fff;color:var(--tf-green);border-radius:999px;padding:6px 11px;font:600 14px/1.1 inherit;font-family:inherit;cursor:pointer}
+.tf-chip:hover{background:var(--tf-soft)}
+.tf-status{padding:2px 16px 6px;font-size:13px;color:var(--tf-mute);font-style:italic}
+.tf-status::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--tf-flag);animation:tf-pulse 1s ease-in-out infinite}
+@keyframes tf-pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.tf-status::before{animation:none}}
+
+.tf-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--tf-line)}
+.tf-input{flex:1;font:16px/1.3 inherit;font-family:inherit;padding:10px 12px;border:1px solid var(--tf-line);border-radius:4px;color:var(--tf-ink)}
+.tf-input:focus{border-color:var(--tf-green-2);outline:none;box-shadow:0 0 0 3px var(--tf-flag-100)}
+.tf-send{background:var(--tf-green);color:#fff;border:0;border-radius:4px;padding:0 16px;font:700 17px/1 var(--tf-display);text-transform:uppercase;letter-spacing:.03em;cursor:pointer}
+.tf-send:disabled{opacity:.55;cursor:default}
+.tf-foot{margin:0;padding:0 12px 10px;font-size:11.5px;line-height:1.35;color:var(--tf-mute)}
+
+@media (max-width:560px){
+  .tf-panel{inset:0;width:auto;height:auto;border-radius:0;border-left:0;border-right:0;border-bottom:0}
+  .tf-fab{padding:11px 15px 11px 12px;font-size:17px}
+  .tf-open,.tf-open body{overflow:hidden}
+}
