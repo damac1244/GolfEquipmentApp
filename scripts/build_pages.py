@@ -302,7 +302,7 @@ def offer_row(offer: dict, currency: str, is_best: bool) -> str:
     )
 
 
-BOUNCE_WORDS = {"low": "Low", "mid": "Mid", "high": "High"}
+BOUNCE_WORDS = {"low": "low", "mid": "mid", "high": "high"}
 
 
 def wedge_box(club: dict) -> str:
@@ -325,14 +325,14 @@ def wedge_box(club: dict) -> str:
         parts.append(f"<p>{esc(w['note'])}.</p>")
     grinds = w.get("grinds") or []
     if grinds:
-        rows = "".join(
-            f'<tr><th scope="row">{esc(g["code"])}</th>'
-            f'<td>{esc(" or ".join(BOUNCE_WORDS.get(b, b) for b in g["bounce"]))}</td>'
-            f'<td>{esc(g["suits"])}</td></tr>'
+        # A list, not a table: the site's tables turn into stacked cards on a
+        # phone, which split "Mid or high" over three lines.
+        items = "".join(
+            f'<li><b class="gcode">{esc(g["code"])}</b>'
+            f'<span class="gbounce">{esc(" or ".join(BOUNCE_WORDS.get(b, b) for b in g["bounce"]).capitalize())} bounce</span>'
+            f'<span class="gsuits">{esc(g["suits"])}</span></li>'
             for g in grinds)
-        parts.append('<div class="scroller"><table><thead><tr><th scope="col">Grind</th>'
-                     '<th scope="col">Bounce</th><th scope="col">Best for</th></tr></thead>'
-                     f"<tbody>{rows}</tbody></table></div>")
+        parts.append(f'<ul class="grinds">{items}</ul>')
         parts.append('<p class="kick">Low bounce suits firm turf and shallow swings. '
                      "High bounce suits soft turf, sand and steep swings. Mid is the "
                      "safe all-rounder.</p>")

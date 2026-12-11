@@ -97,11 +97,17 @@ def bounce_degrees(bounce: str | None) -> float | None:
     """The matcher stores loft and bounce together ("56/10"); the bounce is the second."""
     if not bounce:
         return None
-    tail = str(bounce).split("/")[-1]
+    head, _, tail = str(bounce).partition("/")
     try:
-        return float(tail)
+        loft, deg = float(head), float(tail)
     except ValueError:
         return None
+    # "60.0" (a loft written with a decimal) and "34.25" (a putter length)
+    # come through as loft/bounce pairs too. Real wedge bounce is 2-20 degrees
+    # on a 44-65 degree wedge; anything else is not a bounce.
+    if not (44 <= loft <= 65 and 2 <= deg <= 20):
+        return None
+    return deg
 
 
 def variant_label(p, audience: str | None = None, grind: str | None = None) -> str:
@@ -141,7 +147,32 @@ def club_key(v: dict) -> tuple:
     same driver with a shaft named in one title, so they group as one club.
     """
     year = v["year"] if v["type"] in YEAR_IS_PART_OF_THE_CLUB else None
-    return (v["brand"], v["type"], catalogue.clean_model(v["model"]), year)
+    brand, model = display_brand_model(v)
+    return (brand, v["type"], model, year)
+
+
+# Sub-brands that sellers sometimes file under the parent: "Titleist SM10
+# Vokey Wedge" is the Vokey SM10, and showed as a second SM10 beside it.
+SUB_BRANDS = {"titleist": ["vokey", "scotty cameron"], "callaway": ["odyssey"]}
+
+
+def display_brand_model(v: dict) -> tuple[str | None, str]:
+    """The brand and tidy model a club is shown and grouped under."""
+    brand = v["brand"]
+    model = catalogue.clean_model(v["model"])
+    for sub in SUB_BRANDS.get((brand or "").lower(), []):
+        words = model.split()
+        n = len(sub.split())
+        for i in range(len(words) - n + 1):
+            if " ".join(words[i:i + n]) == sub and len(words) > n:
+                brand = {"vokey": "Vokey", "scotty cameron": "Scotty Cameron",
+                         "odyssey": "Odyssey"}[sub]
+                model = " ".join(words[:i] + words[i + n:])
+                break
+    if v["type"] == "wedge":
+        # "Milled Grind 4 TW" is the TW grind of the MG4, not its own club.
+        model, _ = catalogue.split_wedge_grind(brand, model)
+    return brand, model
 
 
 # How golf brands actually write their model names. str.title() turned
@@ -195,7 +226,8 @@ def club_name(v: dict) -> str:
     it four generations of P790 all rendered as the same title and the site
     looked like it was showing the same club four times.
     """
-    bits = [v["brand"] or "", model_title(catalogue.clean_model(v["model"]))]
+    brand, model = display_brand_model(v)
+    bits = [brand or "", model_title(model)]
     if v["type"] in TYPE_LABELS:
         bits.append(TYPE_LABELS[v["type"]])
     name = " ".join(b for b in bits if b).strip() or "Unknown club"
@@ -251,7 +283,7 @@ def group_into_clubs(variants: list[dict]) -> list[dict]:
         clubs.append({
             "id": f'c{vs[0]["id"]}',
             "name": club_name(vs[0]),
-            "brand": vs[0]["brand"],
+            "brand": key[0],
             "type": vs[0]["type"],
             "model": key[2],
             "year": key[3],
@@ -568,8 +600,10 @@ def build(conn: sqlite3.Connection, min_offers: int, include_used: bool) -> dict
                                        catalogue.clean_model(p["model"]))
             spec = catalogue.wedge_spec(p["brand"], ident.family if ident else None)
             if spec:
-                grind = catalogue.grind_in(titles.get(p["id"], []),
-                                           [g["code"] for g in spec["grinds"]])
+                _, grind = catalogue.split_wedge_grind(
+                    p["brand"], catalogue.clean_model(p["model"]))
+                grind = grind or catalogue.grind_in(
+                    titles.get(p["id"], []), [g["code"] for g in spec["grinds"]])
 
         products.append({
             "id": p["id"],

@@ -195,4 +195,8 @@ tr[hidden]{display:none!important}
 .wedgebox{margin-top:24px;padding:16px 18px;border:1px solid var(--n400, #c9c3b4);border-radius:12px}
 .wedgebox h2{margin:0 0 6px}
 .wedgebox p{margin:8px 0 0;max-width:70ch}
-.wedgebox th[scope="row"]{font-weight:700;white-space:nowrap}
+.grinds{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.grinds li{display:grid;grid-template-columns:3.2em 9.5em 1fr;gap:4px 12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--n300, #e3ded2)}
+.grinds .gcode{font:800 18px/1 var(--display, inherit)}
+.grinds .gbounce{font-weight:600;font-size:14px}
+@media (max-width:560px){.grinds li{grid-template-columns:2.6em 1fr}.grinds .gsuits{grid-column:2}}

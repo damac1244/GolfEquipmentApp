@@ -1540,6 +1540,9 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     loftFilter = LOFT_BANDS[lf] ? lf : "";
     var bf = u.get("bounce") || "";
     bounceFilter = (bf === "low" || bf === "mid" || bf === "high") ? bf : "";
+    // Loft and bounce are wedge filters; a link that pairs them with another
+    // club type would otherwise show nothing at all.
+    if (typeFilter && typeFilter !== "wedge") { loftFilter = ""; bounceFilter = ""; }
     bagMode = u.get("bag") === "1";
     var s = u.get("sort") || "sellers";
     sortBy = SORTS[s] ? s : "sellers";
