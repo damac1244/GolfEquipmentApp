@@ -301,6 +301,28 @@ _GRIND_WORD_RE = re.compile(
     re.I)
 
 
+def split_wedge_grind(brand: str | None, model: str) -> tuple[str, str | None]:
+    """
+    'milled grind 4 tw' -> ('milled grind 4', 'TW'),
+    'sm10 m' -> ('sm10', 'M'). Only at the end, and only a grind the model
+    really comes in. The matcher already drops lone flex letters (R, S, X, A,
+    L), so a single letter still here is the grind a shop wrote ("58.08 M").
+    """
+    words = (model or "").split()
+    if len(words) < 2:
+        return model, None
+    ident = identify(brand, "wedge", " ".join(words[:-1]))
+    spec = wedge_spec(brand, ident.family if ident else None)
+    if not spec:
+        return model, None
+    codes = {g["code"].lower(): g["code"] for g in spec["grinds"]
+             if len(g["code"]) >= 2 or g["code"].lower() not in "rsxal"}
+    last = words[-1].lower()
+    if last in codes:
+        return " ".join(words[:-1]), codes[last]
+    return model, None
+
+
 def grind_in(titles: list[str], codes: list[str]) -> str | None:
     """
     The grind a listing names, checked against the grinds the model really
@@ -319,4 +341,10 @@ def grind_in(titles: list[str], codes: list[str]) -> str | None:
             word = (m.group(1) or m.group(2) or "").lower()
             if word in by_low:
                 found.add(by_low[word])
+        # Two-letter codes stand alone in titles ("MG4 Wedge 56 TW"). They are
+        # distinctive enough to read without the word "grind"; single letters
+        # and words like "Mid" are not ("S400 Mid" is a shaft).
+        for word in re.findall(r"\b[A-Z]{2}\b", t):
+            if len(by_low.get(word.lower(), "")) == 2:
+                found.add(by_low[word.lower()])
     return found.pop() if len(found) == 1 else None

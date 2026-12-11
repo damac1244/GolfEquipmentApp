@@ -225,3 +225,47 @@ def test_wedge_clubs_carry_lofts_and_grinds():
 def test_non_wedges_have_no_wedge_block():
     [club] = group_into_clubs([_variant("zxi max")])
     assert club["wedge"] is None
+
+
+# QA round, Dec 11: checked against the makers' own spec pages.
+
+def test_sm10_has_no_l_grind_and_s259_bounce_matches_ping():
+    sm10 = {g["code"] for g in catalogue.wedge_spec("Vokey", "Vokey SM10")["grinds"]}
+    assert sm10 == {"F", "S", "M", "D", "K", "T"}
+    s259 = {g["code"]: g["bounce"] for g in catalogue.wedge_spec("PING", "s259")["grinds"]}
+    assert s259["E"] == ["mid"] and s259["B"] == ["mid"] and s259["W"] == ["high"]
+    opus = {g["code"] for g in catalogue.wedge_spec("Callaway", "Opus")["grinds"]}
+    assert opus == {"S", "W", "C", "T"}
+
+
+@pytest.mark.parametrize("brand,model,split", [
+    ("TaylorMade", "milled grind 4 tw", ("milled grind 4", "TW")),
+    ("Vokey", "sm10 m", ("sm10", "M")),
+    ("Vokey", "sm10 tour chrome", ("sm10 tour chrome", None)),
+    ("Callaway", "opus brushed 10", ("opus brushed 10", None)),
+])
+def test_a_grind_at_the_end_of_a_wedge_name_is_a_fitting_not_a_club(brand, model, split):
+    assert catalogue.split_wedge_grind(brand, model) == split
+
+
+def test_tw_grind_groups_under_its_wedge():
+    clubs = group_into_clubs([
+        _variant("milled grind 4", brand="TaylorMade", type="wedge", id=1),
+        _variant("milled grind 4 tw", brand="TaylorMade", type="wedge", id=2,
+                 retailer="B"),
+    ])
+    assert len(clubs) == 1
+
+
+def test_a_shaft_word_is_not_read_as_a_grind():
+    assert catalogue.grind_in(["RTZ Tour Rack True Temper S400 Mid Wedge"],
+                              ["Mid", "Full", "Low", "Adapt"]) is None
+    assert catalogue.grind_in(["TaylorMade MG4 Wedge 56 TW RH"],
+                              ["SB", "LB", "HB", "TW"]) == "TW"
+
+
+@pytest.mark.parametrize("raw,deg", [("56/10", 10.0), ("60/0", None),
+                                     ("34/25", None), ("58/4", 4.0)])
+def test_only_real_wedge_bounce_is_shown(raw, deg):
+    from export_prices import bounce_degrees
+    assert bounce_degrees(raw) == deg
