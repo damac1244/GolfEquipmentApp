@@ -160,3 +160,68 @@ def test_a_club_off_the_list_uses_the_year_sellers_wrote():
                                         title_years=[2022])])
     assert club["family"] is None
     assert club["release_year"] == 2022
+
+
+# --------------------------------------------------------------------------
+# Wedges: loft, bounce and grind
+# --------------------------------------------------------------------------
+
+def test_wedge_specs_load_for_current_models():
+    for brand, family in [("Vokey", "Vokey SM11"), ("Titleist", "Vokey SM10"),
+                          ("TaylorMade", "Milled Grind 5"), ("PING", "s259"),
+                          ("Cleveland", "RTZ 2"), ("Callaway", "Opus"),
+                          ("Mizuno", "T24")]:
+        spec = catalogue.wedge_spec(brand, family)
+        assert spec and spec["lofts"] and spec["grinds"], family
+        for g in spec["grinds"]:
+            assert set(g["bounce"]) <= {"low", "mid", "high"}
+            assert g["suits"] and "," not in g["code"]
+
+
+def test_every_wedge_family_is_on_the_model_list():
+    models = {(catalogue.brand_group(r.brand), r.model.lower())
+              for r in catalogue.load() if "wedge" in r.types}
+    for key in catalogue.load_wedges():
+        assert key in models, key
+
+
+@pytest.mark.parametrize("title,grind", [
+    ("Titleist Vokey SM10 Wedge 56.10 S RH", "S"),
+    ("Vokey SM10 58-08M Wedge", "M"),
+    ("Vokey SM10 Wedge M Grind 60", "M"),
+    ("Vokey SM10 Raw 60/04 T", "T"),
+    ("Vokey SM10 60 Degree Wedge", None),       # no grind named
+    ("Vokey SM10 Wedge 56.10 Q", None),          # not a real SM10 grind
+])
+def test_grind_is_read_from_titles(title, grind):
+    codes = [g["code"] for g in catalogue.wedge_spec("Vokey", "Vokey SM10")["grinds"]]
+    assert catalogue.grind_in([title], codes) == grind
+
+
+def test_titles_that_disagree_give_no_grind():
+    assert catalogue.grind_in(["SM10 56.10 S", "SM10 56.08 M"], ["S", "M"]) is None
+
+
+@pytest.mark.parametrize("deg,cls", [(4, "low"), (6, "low"), (8, "mid"), (10, "mid"),
+                                     (12, "high"), (None, None)])
+def test_bounce_class(deg, cls):
+    assert catalogue.bounce_class(deg) == cls
+
+
+def test_wedge_clubs_carry_lofts_and_grinds():
+    [club] = group_into_clubs([
+        _variant("sm10", brand="Vokey", type="wedge", id=1, loft=56.0,
+                 grind="S", bounce_deg=10.0),
+        _variant("sm10", brand="Vokey", type="wedge", id=2, loft=60.0,
+                 grind="M", bounce_deg=8.0, retailer="B"),
+    ])
+    w = club["wedge"]
+    assert w["lofts"] == [46, 62]
+    assert w["listed_lofts"] == [56.0, 60.0]
+    assert w["listed_grinds"] == ["M", "S"]
+    assert w["listed_bounce"] == ["mid"]
+
+
+def test_non_wedges_have_no_wedge_block():
+    [club] = group_into_clubs([_variant("zxi max")])
+    assert club["wedge"] is None

@@ -302,6 +302,51 @@ def offer_row(offer: dict, currency: str, is_best: bool) -> str:
     )
 
 
+BOUNCE_WORDS = {"low": "Low", "mid": "Mid", "high": "High"}
+
+
+def wedge_box(club: dict) -> str:
+    """
+    Loft, bounce and grind: how wedge buyers choose. Most listings never name
+    them (the loft is picked on the seller's page), so show what the maker
+    sells, and say which lofts and grinds the sellers here actually named.
+    """
+    w = club.get("wedge")
+    if club.get("type") != "wedge" or not w:
+        return ""
+    parts = ['<section class="wedgebox" aria-labelledby="wedgehead">',
+             '<h2 id="wedgehead">Loft, bounce and grind</h2>']
+    lofts = w.get("lofts")
+    if lofts:
+        rng = f"{lofts[0]}°" if lofts[0] == lofts[1] else f"{lofts[0]}° to {lofts[1]}°"
+        parts.append(f"<p>Made in {rng}. Most shops let you choose the loft and "
+                     "grind on their own page.</p>")
+    if w.get("note"):
+        parts.append(f"<p>{esc(w['note'])}.</p>")
+    grinds = w.get("grinds") or []
+    if grinds:
+        rows = "".join(
+            f'<tr><th scope="row">{esc(g["code"])}</th>'
+            f'<td>{esc(" or ".join(BOUNCE_WORDS.get(b, b) for b in g["bounce"]))}</td>'
+            f'<td>{esc(g["suits"])}</td></tr>'
+            for g in grinds)
+        parts.append('<div class="scroller"><table><thead><tr><th scope="col">Grind</th>'
+                     '<th scope="col">Bounce</th><th scope="col">Best for</th></tr></thead>'
+                     f"<tbody>{rows}</tbody></table></div>")
+        parts.append('<p class="kick">Low bounce suits firm turf and shallow swings. '
+                     "High bounce suits soft turf, sand and steep swings. Mid is the "
+                     "safe all-rounder.</p>")
+    named = []
+    if w.get("listed_lofts"):
+        named.append(", ".join(f"{l:g}°" for l in w["listed_lofts"]))
+    if w.get("listed_grinds"):
+        named.append(", ".join(f"{g} grind" for g in w["listed_grinds"]))
+    if named:
+        parts.append(f'<p class="kick">Sellers here name: {esc("; ".join(named))}.</p>')
+    parts.append("</section>")
+    return "\n".join(parts)
+
+
 def fitting_picker(club: dict, offers: list[dict]) -> str:
     """
     One chip per fitting that has a price, so a 9° stiff and a listing that
@@ -585,6 +630,8 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple],
 </div>
 
 {fitting_picker(club, offers)}
+
+{wedge_box(club)}
 
 <div class="curbar" id="curbar" hidden></div>
 

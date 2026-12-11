@@ -1,0 +1,125 @@
+# What each wedge is made in: the loft range and the sole grinds, with the
+# bounce each grind has and who it suits. Shown on wedge cards and club pages,
+# and used by the loft and bounce filters, because most shop listings never
+# say the loft — the buyer picks it on the seller's page.
+#
+# family   must match the model name in club_models.csv for that brand.
+# lofts    the range the maker sells, lowest-highest.
+# grind    the code or name as it appears on the club.
+# bounce   low (up to 6°), mid (7–10°) or high (11° and up), for this grind.
+#          Several values joined with + when the grind comes in more than one.
+# suits    one plain sentence for the buyer.
+#
+# From the makers' spec sheets, December 2026. Check the seller's page for the
+# exact loft and bounce pairs, which vary by loft.
+brand,family,lofts,grind,bounce,suits
+Titleist,Vokey SM11,44-60,F,mid+high,Full sole for full swings; the most forgiving from the fairway
+Titleist,Vokey SM11,44-60,S,mid,Full sole with the trailing edge ground away; a good all-rounder for square-faced shots
+Titleist,Vokey SM11,44-60,M,mid,Versatile grind for players who open the face around the green
+Titleist,Vokey SM11,44-60,D,high,High bounce for steep swings and soft turf
+Titleist,Vokey SM11,44-60,K,low+high,Widest sole; the easiest out of bunkers
+Titleist,Vokey SM11,44-60,T,low,Lowest bounce for firm turf and skilled open-face shots
+Titleist,Vokey SM10,46-62,F,mid+high,Full sole for full swings; the most forgiving from the fairway
+Titleist,Vokey SM10,46-62,S,mid,Full sole with the trailing edge ground away; a good all-rounder for square-faced shots
+Titleist,Vokey SM10,46-62,M,mid,Versatile grind for players who open the face around the green
+Titleist,Vokey SM10,46-62,D,high,High bounce for steep swings and soft turf
+Titleist,Vokey SM10,46-62,K,high,Widest sole; the easiest out of bunkers
+Titleist,Vokey SM10,46-62,L,low,Narrow low-bounce sole for firm turf and tight lies
+Titleist,Vokey SM10,46-62,T,low,Lowest bounce for firm turf and skilled open-face shots
+Titleist,Vokey SM9,46-62,F,mid+high,Full sole for full swings; the most forgiving from the fairway
+Titleist,Vokey SM9,46-62,S,mid,Full sole with the trailing edge ground away; a good all-rounder for square-faced shots
+Titleist,Vokey SM9,46-62,M,mid,Versatile grind for players who open the face around the green
+Titleist,Vokey SM9,46-62,D,high,High bounce for steep swings and soft turf
+Titleist,Vokey SM9,46-62,K,high,Widest sole; the easiest out of bunkers
+Titleist,Vokey SM9,46-62,L,low,Narrow low-bounce sole for firm turf and tight lies
+Titleist,Vokey SM9,46-62,T,low,Lowest bounce for firm turf and skilled open-face shots
+Titleist,Vokey SM8,46-62,F,mid+high,Full sole for full swings; the most forgiving from the fairway
+Titleist,Vokey SM8,46-62,S,mid,Full sole with the trailing edge ground away; a good all-rounder for square-faced shots
+Titleist,Vokey SM8,46-62,M,mid,Versatile grind for players who open the face around the green
+Titleist,Vokey SM8,46-62,D,high,High bounce for steep swings and soft turf
+Titleist,Vokey SM8,46-62,K,high,Widest sole; the easiest out of bunkers
+Titleist,Vokey SM8,46-62,L,low,Narrow low-bounce sole for firm turf and tight lies
+TaylorMade,Milled Grind 5,46-60,SB,mid,Standard full sole that suits most swings and turf
+TaylorMade,Milled Grind 5,46-60,SC,mid,Mid bounce with relief for greenside versatility
+TaylorMade,Milled Grind 5,46-60,SX,high,Wide sole for bunkers and soft lies
+TaylorMade,Milled Grind 5,46-60,HB,high,High bounce for players who dig or play soft courses
+TaylorMade,Milled Grind 5,46-60,LB,low,Low bounce that sits close to the turf on firm courses
+TaylorMade,Milled Grind 5,46-60,TW,mid,Tiger Woods's grind; bounce-forward and versatile
+TaylorMade,Milled Grind 4,46-60,SB,mid,Standard full sole that suits most swings and turf
+TaylorMade,Milled Grind 4,46-60,HB,high,High bounce for players who dig or play soft courses
+TaylorMade,Milled Grind 4,46-60,LB,low,Low bounce that sits close to the turf on firm courses
+TaylorMade,Milled Grind 4,46-60,TW,mid,Tiger Woods's grind; bounce-forward and versatile
+TaylorMade,Milled Grind 3,46-60,SB,mid,Standard full sole that suits most swings and turf
+TaylorMade,Milled Grind 3,46-60,HB,high,High bounce for players who dig or play soft courses
+TaylorMade,Milled Grind 3,46-60,LB,low,Low bounce that sits close to the turf on firm courses
+TaylorMade,Milled Grind 3,46-60,TW,mid,Tiger Woods's grind; bounce-forward and versatile
+TaylorMade,Hi-Toe 5,52-60,,,
+TaylorMade,Hi-Toe 4,52-60,,,
+TaylorMade,Hi-Toe 3,50-64,,,
+PING,s259,46-62,S,mid,Standard sole for most players and conditions
+PING,s259,46-62,H,mid,Half-moon sole with heel relief for opening the face
+PING,s259,46-62,W,high,Wide sole for steep swings and soft sand
+PING,s259,46-62,T,low,Thin sole for firm turf and shallow swings
+PING,s259,46-62,E,high,Eye2-style sole that makes bunker shots easier
+PING,s259,46-62,B,low,Low-bounce sole for firm conditions
+PING,s159,46-62,S,mid,Standard sole for most players and conditions
+PING,s159,46-62,H,mid,Half-moon sole with heel relief for opening the face
+PING,s159,46-62,W,high,Wide sole for steep swings and soft sand
+PING,s159,46-62,T,low,Thin sole for firm turf and shallow swings
+PING,s159,46-62,E,high,Eye2-style sole that makes bunker shots easier
+PING,s159,46-62,B,low,Low-bounce sole for firm conditions
+PING,Glide 4.0,46-62,S,mid,Standard sole for most players and conditions
+PING,Glide 4.0,46-62,W,high,Wide sole for steep swings and soft sand
+PING,Glide 4.0,46-62,T,low,Thin sole for firm turf and shallow swings
+PING,Glide 4.0,46-62,E,high,Eye2-style sole that makes bunker shots easier
+Cleveland,RTZ 2,46-64,Mid,mid,V-shaped all-rounder for most swings and turf
+Cleveland,RTZ 2,46-64,Full,high,"High bounce for sand, rough and players who take deep divots"
+Cleveland,RTZ 2,46-64,Low,low,Low bounce for firm turf and shallow swings
+Cleveland,RTZ 2,46-64,588,mid,Classic Cleveland sole for moderate to shallow swings
+Cleveland,RTZ 2,46-64,Adapt,low+mid,Heavily relieved sole for skilled players who open the face
+Cleveland,RTZ,46-64,Mid,mid,V-shaped all-rounder for most swings and turf
+Cleveland,RTZ,46-64,Full,high,"High bounce for sand, rough and players who take deep divots"
+Cleveland,RTZ,46-64,Low,low,Low bounce for firm turf and shallow swings
+Cleveland,RTZ,46-64,Adapt,low+mid,Heavily relieved sole for skilled players who open the face
+Cleveland,RTX 6 ZipCore,46-64,Mid,mid,V-shaped all-rounder for most swings and turf
+Cleveland,RTX 6 ZipCore,46-64,Full,high,"High bounce for sand, rough and players who take deep divots"
+Cleveland,RTX 6 ZipCore,46-64,Low,low,Low bounce for firm turf and shallow swings
+Cleveland,RTX 6 ZipCore,46-64,XLow,low,Extra-low bounce for very firm turf
+Cleveland,CBX 4 ZipCore,44-60,,,Cavity-back wedge built for forgiveness; one wide sole
+Cleveland,Smart Sole 4,42-64,,,Extra-wide sole that makes chips and bunker shots simple
+Callaway,Opus SP,48-60,S,mid,Standard sole for square-faced shots
+Callaway,Opus SP,48-60,W,high,Wide sole for bunkers and soft turf
+Callaway,Opus SP,48-60,C,low,C-grind with heel and toe relief for opening the face
+Callaway,Opus SP,48-60,X,mid,Versatile grind with heel relief
+Callaway,Opus SP,48-60,Z,low,Low-bounce grind for firm turf
+Callaway,Opus SP,48-60,T,low,Tour grind for firm turf and skilled players
+Callaway,Opus,48-60,S,mid,Standard sole for square-faced shots
+Callaway,Opus,48-60,W,high,Wide sole for bunkers and soft turf
+Callaway,Opus,48-60,C,low,C-grind with heel and toe relief for opening the face
+Callaway,Opus,48-60,X,mid,Versatile grind with heel relief
+Callaway,Opus,48-60,Z,low,Low-bounce grind for firm turf
+Callaway,Opus,48-60,T,low,Tour grind for firm turf and skilled players
+Callaway,Jaws Raw,46-60,S,mid,Standard sole for square-faced shots
+Callaway,Jaws Raw,46-60,W,high,Wide sole for bunkers and soft turf
+Callaway,Jaws Raw,46-60,C,low,C-grind with heel and toe relief for opening the face
+Callaway,Jaws Raw,46-60,X,mid,Versatile grind with heel relief
+Callaway,Jaws Raw,46-60,Z,low,Low-bounce grind for firm turf
+Callaway,Jaws Raw,46-60,T,low,Tour grind for firm turf and skilled players
+Mizuno,T24,46-62,S,mid,Standard sole for most players
+Mizuno,T24,46-62,D,high,"Wide, high-bounce sole for soft turf and sand"
+Mizuno,T24,46-62,C,mid,Relieved sole for opening the face
+Mizuno,T24,46-62,X,low,Low bounce for firm turf
+Mizuno,T22,46-62,S,mid,Standard sole for most players
+Mizuno,T22,46-62,D,high,"Wide, high-bounce sole for soft turf and sand"
+Mizuno,T22,46-62,C,mid,Relieved sole for opening the face
+Mizuno,T22,46-62,X,low,Low bounce for firm turf
+Cobra,King Snakebite,50-60,Classic,mid,Standard sole for most players
+Cobra,King Snakebite,50-60,Versatile,mid,Relieved sole for opening the face
+Cobra,King Snakebite,50-60,Wide Low,low,Wide but low-bounce sole for forgiveness on firm turf
+Cleveland,RTX ZipCore,46-64,Mid,mid,V-shaped all-rounder for most swings and turf
+Cleveland,RTX ZipCore,46-64,Full,high,"High bounce for sand, rough and players who take deep divots"
+Cleveland,RTX ZipCore,46-64,Low,low,Low bounce for firm turf and shallow swings
+Cleveland,RTX ZipCore,46-64,XLow,low,Extra-low bounce for very firm turf
+Cleveland,RTX Full Face,50-64,,,Grooves across the whole face for open-face shots
+Callaway,Jaws Full Toe,54-60,,,Grooves across the whole face for open-face shots
+Callaway,Full Toe SP,54-60,,,Grooves across the whole face for open-face shots

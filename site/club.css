@@ -190,3 +190,9 @@ tr[hidden]{display:none!important}
 .curbar .curnote{color:var(--n700)}
 .orig{display:block;font-size:12px;color:var(--n700);white-space:nowrap}
 #bestorig{font-weight:600}
+
+/* — wedges: loft, bounce and grind — */
+.wedgebox{margin-top:24px;padding:16px 18px;border:1px solid var(--n400, #c9c3b4);border-radius:12px}
+.wedgebox h2{margin:0 0 6px}
+.wedgebox p{margin:8px 0 0;max-width:70ch}
+.wedgebox th[scope="row"]{font-weight:700;white-space:nowrap}

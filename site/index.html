@@ -654,6 +654,26 @@ footer .kick{color:#fff;font:700 18px var(--display)}
         </div>
       </div>
 
+      <div class="sideblock" id="wedgeblock" hidden>
+        <div class="kick">Wedge loft</div>
+        <div class="row" id="lofts">
+          <button class="chip" type="button" data-loft="" aria-pressed="true">Any loft</button>
+          <button class="chip" type="button" data-loft="pw" aria-pressed="false">Pitching 44–48°</button>
+          <button class="chip" type="button" data-loft="gw" aria-pressed="false">Gap 49–53°</button>
+          <button class="chip" type="button" data-loft="sw" aria-pressed="false">Sand 54–57°</button>
+          <button class="chip" type="button" data-loft="lw" aria-pressed="false">Lob 58–61°</button>
+          <button class="chip" type="button" data-loft="xl" aria-pressed="false">62° and up</button>
+        </div>
+        <div class="kick" style="margin-top:10px">Bounce</div>
+        <div class="row" id="bounces">
+          <button class="chip" type="button" data-bounce="" aria-pressed="true">Any bounce</button>
+          <button class="chip" type="button" data-bounce="low" aria-pressed="false">Low · firm turf</button>
+          <button class="chip" type="button" data-bounce="mid" aria-pressed="false">Mid · all-round</button>
+          <button class="chip" type="button" data-bounce="high" aria-pressed="false">High · soft turf, sand</button>
+        </div>
+        <div class="kick" style="margin-top:10px;font-weight:400">Most shops let you pick the loft and grind on their page. These filters use what the maker sells, plus what sellers name.</div>
+      </div>
+
       <div class="sideblock">
         <div class="kick">Made for</div>
         <div class="row" id="fors">
@@ -777,6 +797,9 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   var flexes    = document.getElementById("flexes");
   var yearsEl   = document.getElementById("years");
   var forsEl    = document.getElementById("fors");
+  var wedgeBlock = document.getElementById("wedgeblock");
+  var loftsEl   = document.getElementById("lofts");
+  var bouncesEl = document.getElementById("bounces");
   var brands    = document.getElementById("brands");
   var headEl    = document.getElementById("heading");
   var moreBtn   = document.getElementById("more");
@@ -803,6 +826,11 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   var brandFilter = "";  // "" or a brand name present in the data
   var yearFilter = "";   // "", a year such as "2024", or "old" (before 2020 or unknown)
   var forFilter = "";    // "", "women" or "junior"
+  var loftFilter = "";   // wedges only: "", "pw", "gw", "sw", "lw" or "xl"
+  var bounceFilter = ""; // wedges only: "", "low", "mid" or "high"
+  var LOFT_BANDS = { pw: [44, 48], gw: [49, 53], sw: [54, 57], lw: [58, 61], xl: [62, 70] };
+  var LOFT_CHIP = { pw: "Pitching 44–48°", gw: "Gap 49–53°", sw: "Sand 54–57°",
+                    lw: "Lob 58–61°", xl: "62° and up" };
   var bagMode = false;   // showing only the clubs saved to My bag
   var FLEX_LABEL = { L: "Ladies", A: "Senior", R: "Regular", S: "Stiff", X: "X-Stiff" };
   var sortBy = "sellers";
@@ -855,6 +883,34 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     var ys = clubYears(c);
     if (yearFilter === "old") return !ys.length || Math.max.apply(null, ys) < 2020;
     return ys.indexOf(+yearFilter) !== -1;
+  }
+  // A wedge matches a loft band if a seller named a loft in it, or the maker
+  // sells the model in that range. Most listings never name the loft.
+  function loftMatches(c) {
+    if (!loftFilter) return true;
+    var w = c.wedge, band = LOFT_BANDS[loftFilter];
+    if (c.type !== "wedge" || !w || !band) return false;
+    if ((w.listed_lofts || []).some(function (l) { return l >= band[0] && l <= band[1]; })) return true;
+    return !!(w.lofts && w.lofts[0] <= band[1] && w.lofts[1] >= band[0]);
+  }
+  function bounceMatches(c) {
+    if (!bounceFilter) return true;
+    var w = c.wedge;
+    if (c.type !== "wedge" || !w) return false;
+    if ((w.listed_bounce || []).indexOf(bounceFilter) !== -1) return true;
+    return (w.grinds || []).some(function (g) { return g.bounce.indexOf(bounceFilter) !== -1; });
+  }
+  // "46–62° · grinds F, S, M, D, K, L, T" for a wedge card.
+  function wedgeText(c) {
+    var w = c.wedge;
+    if (!w) return "";
+    var bits = [];
+    if (w.lofts) bits.push(w.lofts[0] === w.lofts[1] ? w.lofts[0] + "°" : w.lofts[0] + "–" + w.lofts[1] + "°");
+    else if (w.listed_lofts && w.listed_lofts.length) bits.push(w.listed_lofts.join("°, ") + "°");
+    var grinds = (w.grinds || []).map(function (g) { return g.code; });
+    if (!grinds.length) grinds = w.listed_grinds || [];
+    if (grinds.length) bits.push((grinds.length === 1 ? "grind " : "grinds ") + grinds.join(", "));
+    return bits.join(" · ");
   }
   function forMatches(c) {
     if (!forFilter) return true;
@@ -1046,6 +1102,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       }
       if (!skipBrand && brandFilter && brandOf(c) !== brandFilter) return false;
       if (!yearMatches(c) || !forMatches(c)) return false;
+      if (!loftMatches(c) || !bounceMatches(c)) return false;
       if (condFilter === "used" && (c.used_from === null || c.used_from === undefined)) return false;
       if (condFilter === "new" && (c.new_from === null || c.new_from === undefined)) return false;
       if (lowFilter && !c.is_low) return false;
@@ -1196,6 +1253,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     if (yearText(c)) spec.push(yearText(c));
     if (c.audience === "women") spec.push("Women’s");
     if (c.audience === "junior") spec.push("Junior");
+    if (wedgeText(c)) spec.push(wedgeText(c));
     spec.push(c.sellers + (c.sellers === 1 ? " seller" : " sellers"));
     if (lead) spec.push(seenLabel(lead.seen));
 
@@ -1330,6 +1388,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     if (brandFilter) u.set("brand", brandFilter);
     if (yearFilter) u.set("year", yearFilter);
     if (forFilter) u.set("for", forFilter);
+    if (loftFilter) u.set("loft", loftFilter);
+    if (bounceFilter) u.set("bounce", bounceFilter);
     if (bagMode) u.set("bag", "1");
     if (sortBy !== "sellers") u.set("sort", sortBy);
     var s = u.toString();
@@ -1444,6 +1504,10 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     press(brands, "data-brand", brandFilter);
     press(yearsEl, "data-year", yearFilter);
     press(forsEl, "data-for", forFilter);
+    press(loftsEl, "data-loft", loftFilter);
+    press(bouncesEl, "data-bounce", bounceFilter);
+    // Loft and bounce only mean something for wedges.
+    wedgeBlock.hidden = typeFilter !== "wedge" && !loftFilter && !bounceFilter;
     sortSel.value = sortBy;
     Array.prototype.forEach.call(document.querySelectorAll(".topnav a"), function (a) {
       a.setAttribute("aria-current", a.getAttribute("data-type") === typeFilter ? "true" : "false");
@@ -1470,6 +1534,10 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     yearFilter = (yr === "old" || /^20[0-9]{2}$/.test(yr)) ? yr : "";
     var fr = u.get("for") || "";
     forFilter = (fr === "women" || fr === "junior") ? fr : "";
+    var lf = u.get("loft") || "";
+    loftFilter = LOFT_BANDS[lf] ? lf : "";
+    var bf = u.get("bounce") || "";
+    bounceFilter = (bf === "low" || bf === "mid" || bf === "high") ? bf : "";
     bagMode = u.get("bag") === "1";
     var s = u.get("sort") || "sellers";
     sortBy = SORTS[s] ? s : "sellers";
@@ -1494,6 +1562,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     brand: function () { brandFilter = ""; },
     year: function () { yearFilter = ""; },
     "for": function () { forFilter = ""; },
+    loft: function () { loftFilter = ""; },
+    bounce: function () { bounceFilter = ""; },
     hand: function () { handFilter = ""; },
     flex: function () { flexFilter = ""; },
     cond: function () { condFilter = ""; },
@@ -1508,6 +1578,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     if (brandFilter) on.push(["brand", brandFilter]);
     if (yearFilter) on.push(["year", yearFilter === "old" ? "Before 2020" : yearFilter + " models"]);
     if (forFilter) on.push(["for", forFilter === "women" ? "For women" : "For juniors"]);
+    if (loftFilter) on.push(["loft", LOFT_CHIP[loftFilter]]);
+    if (bounceFilter) on.push(["bounce", bounceFilter.charAt(0).toUpperCase() + bounceFilter.slice(1) + " bounce"]);
     if (handFilter) on.push(["hand", handFilter === "RH" ? "Right-handed" : "Left-handed"]);
     if (flexFilter) on.push(["flex", (FLEX_LABEL[flexFilter] || flexFilter) + " flex"]);
     if (condFilter) on.push(["cond", condFilter === "new" ? "New" : "Used listed"]);
@@ -1576,7 +1648,10 @@ footer .kick{color:#fff;font:700 18px var(--display)}
       refresh();
     });
   }
-  chipGroup(filters, "data-type", function (v) { typeFilter = v; bagMode = false; });
+  chipGroup(filters, "data-type", function (v) {
+    typeFilter = v; bagMode = false;
+    if (v !== "wedge") { loftFilter = ""; bounceFilter = ""; }
+  });
   chipGroup(conds, "data-cond", function (v) { condFilter = v; });
   chipGroup(lows, "data-low", function (v) { lowFilter = v; });
   chipGroup(hands, "data-hand", function (v) { handFilter = v; });
@@ -1584,6 +1659,8 @@ footer .kick{color:#fff;font:700 18px var(--display)}
   chipGroup(brands, "data-brand", function (v) { brandFilter = v; });
   chipGroup(yearsEl, "data-year", function (v) { yearFilter = v; });
   chipGroup(forsEl, "data-for", function (v) { forFilter = v; });
+  chipGroup(loftsEl, "data-loft", function (v) { loftFilter = v; if (v) typeFilter = "wedge"; });
+  chipGroup(bouncesEl, "data-bounce", function (v) { bounceFilter = v; if (v) typeFilter = "wedge"; });
 
   sortSel.addEventListener("change", function () {
     sortBy = SORTS[sortSel.value] ? sortSel.value : "sellers";
@@ -1598,6 +1675,7 @@ footer .kick{color:#fff;font:700 18px var(--display)}
     e.preventDefault();
     bagMode = false;
     typeFilter = a.getAttribute("data-type");
+    if (typeFilter !== "wedge") { loftFilter = ""; bounceFilter = ""; }
     refresh();
     document.querySelector(".feedhead").scrollIntoView({ behavior: "smooth", block: "start" });
   });

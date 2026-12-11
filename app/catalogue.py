@@ -237,3 +237,86 @@ def years_in(titles: list[str]) -> set[int]:
             if 2015 <= y <= 2030:
                 out.add(y)
     return out
+
+
+# --------------------------------------------------------------------------
+# Wedges: loft, bounce and grind
+# --------------------------------------------------------------------------
+#
+# Wedge buyers choose by loft, bounce and grind, but most shop listings name
+# none of them: the loft is picked on the seller's page. So the site shows what
+# the maker sells (data/wedge_specs.csv) and, where a listing does say, that.
+
+WEDGE_CSV = Path(__file__).resolve().parent.parent / "data" / "wedge_specs.csv"
+
+# Bounce in degrees -> the three words buyers use.
+def bounce_class(degrees: float | None) -> str | None:
+    if degrees is None:
+        return None
+    if degrees <= 6:
+        return "low"
+    if degrees <= 10:
+        return "mid"
+    return "high"
+
+
+@lru_cache(maxsize=4)
+def load_wedges(path: str | None = None) -> dict[tuple[str, str], dict]:
+    out: dict[tuple[str, str], dict] = {}
+    with open(path or WEDGE_CSV, newline="", encoding="utf-8") as f:
+        lines = [ln for ln in f if ln.strip() and not ln.lstrip().startswith("#")]
+    for row in csv.DictReader(lines):
+        key = (brand_group(row["brand"]), row["family"].strip().lower())
+        lo, _, hi = (row.get("lofts") or "").partition("-")
+        spec = out.setdefault(key, {
+            "lofts": [int(lo), int(hi or lo)] if lo.strip().isdigit() else None,
+            "grinds": [],
+            "note": None,
+        })
+        grind = (row.get("grind") or "").strip()
+        if grind:
+            spec["grinds"].append({
+                "code": grind,
+                "bounce": [b for b in (row.get("bounce") or "").split("+") if b],
+                "suits": (row.get("suits") or "").strip(),
+            })
+        elif (row.get("suits") or "").strip():
+            spec["note"] = row["suits"].strip()
+    return out
+
+
+def wedge_spec(brand: str | None, family: str | None) -> dict | None:
+    """The maker's loft range and grinds for a wedge family, or None."""
+    if not family:
+        return None
+    return load_wedges().get((brand_group(brand), family.strip().lower()))
+
+
+# "56.10 M", "58-08M", "60/04 T": Vokey and most shops write loft.bounce then
+# the grind letter. Also "M Grind", "Grind: SB", "Full Sole", "Low Bounce".
+_LOFT_BOUNCE_GRIND_RE = re.compile(
+    r"\b\d{2}\s*[.\-/°]\s*\d{1,2}\s*°?\s*([A-Za-z]{1,2})\b")
+_GRIND_WORD_RE = re.compile(
+    r"\b([A-Za-z0-9]{1,8})[\s\-]*(?:grind|sole)\b|\bgrind\s*[:\-]?\s*([A-Za-z0-9]{1,8})\b",
+    re.I)
+
+
+def grind_in(titles: list[str], codes: list[str]) -> str | None:
+    """
+    The grind a listing names, checked against the grinds the model really
+    comes in so a stray letter is never read as one. None when the titles
+    disagree or say nothing.
+    """
+    if not codes:
+        return None
+    by_low = {c.lower(): c for c in codes}
+    found: set[str] = set()
+    for t in titles or []:
+        for m in _LOFT_BOUNCE_GRIND_RE.finditer(t):
+            if m.group(1).lower() in by_low:
+                found.add(by_low[m.group(1).lower()])
+        for m in _GRIND_WORD_RE.finditer(t):
+            word = (m.group(1) or m.group(2) or "").lower()
+            if word in by_low:
+                found.add(by_low[word])
+    return found.pop() if len(found) == 1 else None

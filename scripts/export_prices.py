@@ -93,7 +93,18 @@ TYPE_LABELS = {
 YEAR_IS_PART_OF_THE_CLUB = {"iron_set", "single_iron"}
 
 
-def variant_label(p, audience: str | None = None) -> str:
+def bounce_degrees(bounce: str | None) -> float | None:
+    """The matcher stores loft and bounce together ("56/10"); the bounce is the second."""
+    if not bounce:
+        return None
+    tail = str(bounce).split("/")[-1]
+    try:
+        return float(tail)
+    except ValueError:
+        return None
+
+
+def variant_label(p, audience: str | None = None, grind: str | None = None) -> str:
     """
     What makes this variant different from its siblings: "4-PW, Stiff, RH".
 
@@ -106,8 +117,10 @@ def variant_label(p, audience: str | None = None) -> str:
         spec.append(p["set_composition"])
     if p["loft"] is not None:
         spec.append(f'{p["loft"]:g}°')
-    if p["bounce"]:
-        spec.append(f'{p["bounce"]} bounce')
+    if bounce_degrees(p["bounce"]) is not None:
+        spec.append(f'{bounce_degrees(p["bounce"]):g}° bounce')
+    if grind:
+        spec.append(f"{grind} grind")
     if p["length"]:
         spec.append(f'{p["length"]:g}"')
     if p["flex"]:
@@ -252,6 +265,9 @@ def group_into_clubs(variants: list[dict]) -> list[dict]:
             # when a women's version is among the fittings.
             "audience": label["audience"],
             "has_womens": label["has_womens"],
+            # Wedges only: what the maker sells (loft range, grinds with
+            # their bounce) and the lofts and grinds sellers actually named.
+            "wedge": wedge_info(key[0], key[1], label["family"], vs),
             "image": next((v["image"] for v in vs if v["image"]), None),
             "currency": vs[0]["currency"],
             # Distinct sellers across the whole club. This is the number the
@@ -275,6 +291,27 @@ def group_into_clubs(variants: list[dict]) -> list[dict]:
 
     clubs.sort(key=lambda c: c["spread"], reverse=True)
     return clubs
+
+
+def wedge_info(brand: str | None, club_type: str | None, family: str | None,
+               vs: list[dict]) -> dict | None:
+    if club_type != "wedge":
+        return None
+    spec = catalogue.wedge_spec(brand, family)
+    listed_lofts = sorted({v["loft"] for v in vs if v.get("loft")})
+    listed_grinds = sorted({v["grind"] for v in vs if v.get("grind")})
+    listed_bounce = sorted({catalogue.bounce_class(v.get("bounce_deg"))
+                            for v in vs if v.get("bounce_deg") is not None})
+    if not (spec or listed_lofts or listed_grinds):
+        return None
+    return {
+        "lofts": spec["lofts"] if spec else None,
+        "grinds": spec["grinds"] if spec else [],
+        "note": spec["note"] if spec else None,
+        "listed_lofts": listed_lofts,
+        "listed_grinds": listed_grinds,
+        "listed_bounce": listed_bounce,
+    }
 
 
 def release_label(key: tuple, vs: list[dict]) -> dict:
@@ -525,6 +562,15 @@ def build(conn: sqlite3.Connection, min_offers: int, include_used: bool) -> dict
         floor = plausible_floor([o["total"] for o in offers])
         lows = [h["low"] for h in history if h["low"] >= floor]
         history = [h for h in history if h["low"] >= floor]
+        grind = None
+        if p["club_type"] == "wedge":
+            ident = catalogue.identify(p["brand"], "wedge",
+                                       catalogue.clean_model(p["model"]))
+            spec = catalogue.wedge_spec(p["brand"], ident.family if ident else None)
+            if spec:
+                grind = catalogue.grind_in(titles.get(p["id"], []),
+                                           [g["code"] for g in spec["grinds"]])
+
         products.append({
             "id": p["id"],
             "name": p["display_name"],
@@ -543,7 +589,9 @@ def build(conn: sqlite3.Connection, min_offers: int, include_used: bool) -> dict
             "title_years": sorted(catalogue.years_in(titles.get(p["id"], []))),
             # What distinguishes this variant from its siblings, e.g.
             # "10.5°, Regular, RH". Empty when no seller stated a spec.
-            "label": variant_label(p, catalogue.audience(titles.get(p["id"], []))),
+            "grind": grind,
+            "bounce_deg": bounce_degrees(p["bounce"]),
+            "label": variant_label(p, catalogue.audience(titles.get(p["id"], [])), grind),
             # The currency the headline figures are quoted in. Comparable
             # offers share one by construction, so the first is the group's.
             "currency": comparable[0]["currency"],
