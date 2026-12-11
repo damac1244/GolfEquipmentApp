@@ -5,8 +5,8 @@
 # refresh (cached for 24h). A club with no line here can never appear on the
 # site, however many sellers are listing it.
 #
-# THIS FILE IS YOUR BILL. Serper bills 2 credits per request, so 136 lines is
-# 272 credits a day, roughly 8,200 a month. Check your plan before adding a
+# THIS FILE IS YOUR BILL. Serper bills 2 credits per request, so 146 lines is
+# 292 credits a day, roughly 8,800 a month. Check your plan before adding a
 # section.
 #
 # ── WHY THIS FILE WAS REWRITTEN (December 2026) ────────────────────────────
@@ -223,3 +223,19 @@ used Bettinardi putters
 used Tour Edge hybrids
 used Wilson irons
 used Titleist T series irons
+
+# ══ 2020–2026 GAPS, THE REST (December 11, 2026) ═══════════════════════════
+# The rest of the 21 lines scripts/catalogue_gaps.py suggested; the others are
+# in the section above. Re-run the script after a few refreshes: a line whose
+# gaps are filled and that adds little can go.
+
+Cleveland drivers
+Cleveland fairway woods
+Cleveland irons
+XXIO drivers
+XXIO fairway woods
+XXIO hybrids
+XXIO irons
+TaylorMade hybrids
+TaylorMade putters
+Callaway wedges
