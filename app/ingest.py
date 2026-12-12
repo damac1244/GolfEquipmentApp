@@ -309,7 +309,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Pull affiliate feeds into the local db")
     ap.add_argument("--source", help="only this adapter id")
     ap.add_argument("--query", help="restrict the pull to a search term")
-    ap.add_argument("--limit", type=int, default=2000)
+    ap.add_argument("--limit", type=int, default=10000)
     ap.add_argument("--probe", help="dump raw+parsed offers from this source, then exit")
     ap.add_argument("--reset", action="store_true", help="delete the db first")
     ap.add_argument("-v", "--verbose", action="store_true")
