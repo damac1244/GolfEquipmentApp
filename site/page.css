@@ -1,23 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Libre+Franklin:wght@400..800&display=swap');
 /* Shared styling for The Bag Drop's content pages — about, privacy, terms,
    404 and the generated club pages. Same "Clubhouse" tokens as the homepage,
    trimmed to what prose needs. The homepage keeps its own inline styles
    because it ships the whole app in one file. */
 :root{
-  --green:#0f3d2a;
-  --green-2:#1d5b3f;
-  --flag:#f2c230;
-  --flag-100:#fdf3cf;
+  --green:#143326;
+  --green-2:#2b6847;
+  --flag:#d9bd62;
+  --flag-100:#f6eed3;
   --color-bg:#ffffff;
-  --color-surface:#f3f7f4;
-  --color-text:#0e2418;
-  --color-divider:#d6e0d9;
-  --n600:#5d6f63; --n700:#4a5b50;
-  --color-accent:#1d5b3f;
-  --accent-400:#1d5b3f; --accent-800:#1d5b3f;
+  --color-surface:#edf2e8;
+  --color-text:#10261c;
+  --color-divider:#d4ddcc;
+  --n600:#5a6b5b; --n700:#48594a;
+  --color-accent:#2b6847;
+  --accent-400:#2b6847; --accent-800:#2b6847;
   --new:#235e8c;
   --used:#9a6512;
-  --font:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --font:"Libre Franklin",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --display:"Libre Franklin",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
   --wrap:760px;
   --pad:max(16px,min(32px,5vw));
   color-scheme:light;
@@ -51,7 +52,7 @@ strong{font-weight:700}
   font:700 23px/1 "Cinzel",Georgia,"Times New Roman",serif;letter-spacing:.07em;text-transform:uppercase;
   background:linear-gradient(180deg,#f8f1dd,#ebdfbf);
   box-shadow:inset 0 0 0 3px #f6eed6,inset 0 0 0 5px var(--green),inset 0 0 0 7px #f6eed6,
-    0 2px 0 #0a2a1d,0 6px 14px #00000059}
+    0 2px 0 #0b2219,0 6px 14px #00000059}
 .mark:hover{color:var(--green)}
 .mark span{font-size:.58em;letter-spacing:.14em}
 .masthead nav{margin-left:auto;display:flex;gap:6px 18px;flex-wrap:wrap}
@@ -64,9 +65,25 @@ main{flex:1;padding-block:clamp(32px,6vw,64px) 56px}
 .note{border-left:4px solid var(--used);background:#faf1df;border-radius:6px;
   padding:10px 14px;margin-top:20px;color:var(--n700);font-size:1rem}
 
-footer{background:var(--green);color:#cfe0d5;padding-block:26px 40px}
+footer{background:var(--green);color:#cddbc9;padding-block:26px 40px}
 footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
 footer a{font-size:.95rem;color:#fff}
 footer a:hover{color:var(--flag)}
-footer .kick{margin-right:auto;color:#cfe0d5}
+footer .kick{margin-right:auto;color:#cddbc9}
 @media (max-width:620px){.mark{font-size:19px;padding:8px 14px 7px}}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   "Course" restyle, December 2026 (see index.html for the idea). Content and
+   club pages: pine masthead with the sign, a fringe edge under it, dew-light
+   page, Libre Franklin throughout. The @import above lets club pages built
+   before this change pick up the new type straight away.
+   ────────────────────────────────────────────────────────────────────────── */
+:root{--pine:#143326;--fairway:#2b6847;--collar:#8db574;--dew:#f5f8f2;--color-bg:var(--dew)}
+h1,h2,h3{font-weight:800;letter-spacing:-.025em}
+h1{letter-spacing:-.035em;line-height:1.04}
+.masthead{position:relative;background:var(--pine);padding-bottom:12px}
+.masthead::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:16px;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 30' preserveAspectRatio='none'%3E%3Cpath d='M0 14C180 2 360 24 560 16S940 0 1140 10 1340 22 1440 12V30H0Z' fill='%238db574'/%3E%3Cpath d='M0 22C200 10 380 30 580 22S960 8 1160 17 1350 28 1440 20V30H0Z' fill='%23f5f8f2'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.masthead nav a{font-weight:500}
+footer{background:var(--pine);border-top:6px solid var(--collar)}
+.note{background:#f6eed3;border-left-color:#d9bd62}

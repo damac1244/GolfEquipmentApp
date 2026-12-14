@@ -2,13 +2,13 @@
    colours from index.html when present, with fallbacks so it also works on
    pages that don't define them. */
 .tf-fab,.tf-panel{
-  --tf-green:var(--green,#0f3d2a);--tf-green-2:var(--green-2,#1d5b3f);
-  --tf-flag:var(--flag,#f2c230);--tf-flag-100:var(--flag-100,#fdf3cf);
-  --tf-line:var(--n300,#d6e0d9);--tf-soft:var(--color-surface,#f3f7f4);
-  --tf-ink:var(--color-text,#0e2418);--tf-mute:var(--n600,#5d6f63);
+  --tf-green:var(--green,#143326);--tf-green-2:var(--green-2,#2b6847);
+  --tf-flag:var(--flag,#d9bd62);--tf-flag-100:var(--flag-100,#f6eed3);
+  --tf-line:var(--n300,#d4ddcc);--tf-soft:var(--color-surface,#edf2e8);
+  --tf-ink:var(--color-text,#10261c);--tf-mute:var(--n600,#5a6b5b);
   --tf-new:var(--new,#235e8c);--tf-used:var(--used,#9a6512);
-  --tf-display:var(--display,"Barlow Condensed","Arial Narrow",system-ui,sans-serif);
-  font-family:var(--font,"Source Sans 3",system-ui,sans-serif);
+  --tf-display:var(--display,"Libre Franklin",system-ui,-apple-system,"Segoe UI",Arial,sans-serif);
+  font-family:var(--font,"Libre Franklin",system-ui,sans-serif);
 }
 .tf-fab{
   position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;
@@ -78,3 +78,15 @@
   .tf-fab{padding:11px 15px 11px 12px;font-size:17px}
   .tf-open,.tf-open body{overflow:hidden}
 }
+
+/* "Course" restyle, December 2026: sentence-case labels, pill shapes, fescue ring. */
+.tf-fab{font:700 15px/1 var(--tf-display);text-transform:none;letter-spacing:0;border-width:2px}
+.tf-title strong{font:800 19px/1.1 var(--tf-display);text-transform:none;letter-spacing:-.02em}
+.tf-panel{border-radius:16px;border-top-width:6px}
+.tf-send{border-radius:999px;font:700 15px/1 var(--tf-display);text-transform:none;letter-spacing:0}
+.tf-input{border-radius:999px;padding:10px 16px}
+.tf-card{border-radius:10px}
+.tf-card-top,.tf-price small{text-transform:none;letter-spacing:0}
+.tf-name{font:700 17px/1.2 var(--tf-display);letter-spacing:-.015em}
+.tf-price{font:800 18px/1.1 var(--tf-display);letter-spacing:-.02em}
+@media (max-width:560px){.tf-panel{border-radius:0}}
