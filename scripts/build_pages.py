@@ -584,11 +584,11 @@ def render(club: dict, slug: str, generated: str, neighbours: list[tuple],
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f3d2a">
+<meta name="theme-color" content="#143326">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Libre+Franklin:wght@400..800&display=swap">
 <link rel="stylesheet" href="/page.css">
 <link rel="stylesheet" href="/club.css">
 <title>{esc(page_title(name, seller_count))}</title>
@@ -712,9 +712,9 @@ def write_index(out_dir: Path, pages: list[tuple], today: str) -> None:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f3d2a">
+<meta name="theme-color" content="#143326">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Libre+Franklin:wght@400..800&display=swap">
 <link rel="stylesheet" href="/page.css">
 <link rel="stylesheet" href="/club.css">
 <title>Every golf club we track — {len(pages)} clubs | The Bag Drop</title>

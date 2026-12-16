@@ -2,8 +2,8 @@
    footer and prose rules — this file only adds what a price page needs. */
 
 :root{
-  --n100:#eef3ef; --n400:#b9c7bd; --n800:#33443a;
-  --accent-300:#e6efe9;
+  --n100:#eef2ea; --n400:#b8c4b0; --n800:#334334;
+  --accent-300:#e4ecdc;
   --new-100:#e9f1f8;
   --used-100:#faf1df;
   --used-ink:#3d2804;
@@ -141,7 +141,7 @@ tr.best{box-shadow:inset 4px 0 0 var(--flag)}
 
 .pricecheck{margin-top:18px;border:1px solid var(--color-divider);border-radius:12px;padding:14px 18px}
 .pricecheck h2{font:700 17px var(--font);margin:0}
-.pcbar{position:relative;height:10px;border-radius:5px;background:var(--n200,#e3ebe5);margin:22px 0 10px}
+.pcbar{position:relative;height:10px;border-radius:5px;background:var(--n200,#e2e9db);margin:22px 0 10px}
 .pcfill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--green-2);min-width:6px}
 .pcmark{position:absolute;top:-7px;width:4px;height:24px;margin-left:-2px;background:var(--color-text);border-radius:2px}
 .pclabels{display:flex;justify-content:space-between;gap:12px;font-size:14px;flex-wrap:wrap}
@@ -171,7 +171,7 @@ tr[hidden]{display:none!important}
   /* The buy bar: the best price and its button stay in reach as you scroll.
      Shown by the script once the main button has scrolled away. */
   .stickybuy{display:flex;align-items:center;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:20;
-    background:#fff;border-top:1px solid var(--color-divider);box-shadow:0 -6px 18px #0e24181f;
+    background:#fff;border-top:1px solid var(--color-divider);box-shadow:0 -6px 18px #10261c1f;
     padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));
     transform:translateY(110%);transition:transform .18s ease}
   .stickybuy.on{transform:none}
@@ -200,3 +200,22 @@ tr[hidden]{display:none!important}
 .grinds .gcode{font:800 18px/1 var(--display, inherit)}
 .grinds .gbounce{font-weight:600;font-size:14px}
 @media (max-width:560px){.grinds li{grid-template-columns:2.6em 1fr}.grinds .gsuits{grid-column:2}}
+
+/* "Course" restyle, December 2026: pill buttons, Franklin figures. */
+.shot,.pricecheck,.wedgebox{background:#fff}
+.panel b,.bestline b,.usedbox b{font-family:var(--font);letter-spacing:-.035em}
+.gobig{border-radius:999px;background:var(--fairway);font:700 16px var(--font);padding:0 24px}
+.gobig:hover{background:var(--pine)}
+.bagbig{border-radius:999px;border-color:var(--pine);color:var(--pine);font:700 15px var(--font)}
+.bagbig[aria-pressed="true"]{background:var(--pine)}
+.go{border-radius:999px;background:var(--fairway);font:700 14px var(--font)}
+.go:hover{background:var(--pine)}
+.total{font:800 18px var(--font);letter-spacing:-.02em}
+.fit{font-weight:500;border-width:1px;border-color:var(--color-divider)}
+.fit[aria-pressed="true"]{background:var(--pine);border-color:var(--pine)}
+.pcfill{background:var(--fairway)}
+.bestbox,.usedbox,.pricecheck,.wedgebox{border-radius:14px}
+.scroller{background:#fff;border-radius:12px}
+.related a{border-bottom-color:var(--color-divider)}
+.grinds .gcode{font-family:var(--font)}
+@media (max-width:620px){.scroller{background:transparent}tbody tr{background:#fff}}
